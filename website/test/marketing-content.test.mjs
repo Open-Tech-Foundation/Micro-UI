@@ -73,6 +73,16 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(styles).not.toContain(".timer-face");
 });
 
+test("every demo guard defines the tag it checked", async () => {
+  // A guard/define index mismatch re-registers an existing tag and throws
+  // "already defined" on every page load, so pin the pairing statically.
+  const showcase = await read("app/components/MicroUiShowcase.jsx");
+  const guards = [...showcase.matchAll(/customElements\.get\(DEMO_TAGS\[(\d+)\]\)/g)].map((m) => m[1]);
+  const defines = [...showcase.matchAll(/define\(DEMO_TAGS\[(\d+)\]/g)].map((m) => m[1]);
+  expect(guards.length).toBe(defines.length);
+  expect(JSON.stringify(guards)).toBe(JSON.stringify(defines));
+});
+
 test("the homepage links to dedicated docs and does not show the old source CTA", async () => {
   const page = await read("app/page.jsx");
   const layout = await read("app/layout.jsx");

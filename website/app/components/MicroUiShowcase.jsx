@@ -830,7 +830,7 @@ async function registerMicroUiDemos() {
   }
 
   if (!customElements.get(DEMO_TAGS[6])) {
-    define(DEMO_TAGS[5], (el) => {
+    define(DEMO_TAGS[6], (el) => {
       let tasks = [
         { id: 1, label: "Keep the API clear", done: true },
         { id: 2, label: "Ship one interaction", done: true },
