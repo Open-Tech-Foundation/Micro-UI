@@ -171,7 +171,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 .micro-apps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .micro-app-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .micro-app-card--wide { grid-column: 1 / -1; }
-x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-gravity-lab, x-micro-ui-poll-board { display: block; }
+x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-gravity-lab, x-micro-ui-poll-board, x-micro-ui-snake { display: block; }
 .micro-app-card .micro-demo-card { height: 100%; box-shadow: none; }
 
 /* Each gallery app sits in an OS-style window: traffic lights and a title bar
@@ -196,6 +196,7 @@ x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-
 .micro-app-card--gradient { background: #fff9e8; border-color: #f0df9e; }
 .micro-app-card--physics { background: #f2f4f1; border-color: #d4d9d2; }
 .micro-app-card--poll { background: #f4f1ff; border-color: #d5ccf5; }
+.micro-app-card--snake { background: #edfaf0; border-color: #bfe6c9; }
 
 .sketch-canvas { display: block; width: 100%; height: 142px; margin: 20px 0 12px; border: 1px solid #2e7182; border-radius: 9px; background: #082c38; cursor: crosshair; touch-action: none; }
 .sketch-tools { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }.sketch-palette, .brush-sizes { display: flex; align-items: center; gap: 5px; }.sketch-palette span, .brush-sizes span { margin-right: 3px; color: #9bd5e2; font: 10px var(--mono); text-transform: uppercase; }.sketch-palette button { width: 19px; height: 19px; padding: 0; border: 2px solid #3e8391; border-radius: 50%; background: var(--swatch); cursor: pointer; }.sketch-palette button.is-active { border-color: #fff; box-shadow: 0 0 0 2px #75e2f2; }.brush-sizes { grid-column: 1 / -1; }.brush-sizes button, .sketch-tools > button { padding: 6px 8px; border: 1px solid #3e8391; border-radius: 6px; color: #b6e9f1; background: #104653; font: 10px var(--mono); cursor: pointer; }.brush-sizes button.is-active, .brush-sizes button:hover, .sketch-tools > button:hover { border-color: #75e2f2; color: #06212a; background: #75e2f2; }.brush-sizes button.is-active { font-weight: 800; }
@@ -225,6 +226,15 @@ x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-
 .poll-track { height: 7px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: #2a313a; }
 .poll-fill { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #8d7bff, #c9bcff); transition: width .4s ease; }
 .poll-demo .micro-demo-kicker { color: #8d7bff; }
+.snake-canvas { display: block; width: 100%; height: 190px; margin: 20px 0 12px; border: 1px solid #3a424b; border-radius: 9px; background: #101418; touch-action: none; }
+.snake-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.snake-controls button { padding: 7px 10px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px var(--mono); cursor: pointer; }
+.snake-controls button.is-active, .snake-controls button:hover { border-color: #4ade80; color: #f3f5f7; background: #2a313a; }
+.snake-status { margin-left: auto; color: #9aa4ae; font: 10px var(--mono); }
+.snake-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 36px); justify-content: end; gap: 5px; margin-top: 12px; }
+.snake-pad button { border: 1px solid #3a424b; border-radius: 7px; color: #d9dee2; background: #252b33; font-size: 13px; cursor: pointer; }
+.snake-pad button:hover { border-color: #4ade80; color: #4ade80; }
+.snake-demo .micro-demo-kicker { color: #4ade80; }
 .kanban-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .kanban-col { min-width: 0; padding: 10px; border: 1px solid #303740; border-radius: 9px; background: #20262e; transition: border-color .15s ease, background .15s ease; }
 .kanban-col.is-drop { border-color: #f4839b; background: #2a222b; }
@@ -253,6 +263,7 @@ x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-
 :root[data-theme="dark"] .micro-app-card--gradient { background: #292515; border-color: #6b5d27; }
 :root[data-theme="dark"] .micro-app-card--physics { background: #16191c; border-color: #3a424b; }
 :root[data-theme="dark"] .micro-app-card--poll { background: #191530; border-color: #3a3263; }
+:root[data-theme="dark"] .micro-app-card--snake { background: #0f1f14; border-color: #245232; }
 
 /* Documentation */
 .docs-content { min-width: 0; }.docs-content > h1 { max-width: 680px; margin: 18px 0 19px; font-size: clamp(44px, 6vw, 67px); }.docs-lede { max-width: 640px; margin-bottom: 24px; color: var(--muted); font-size: 17px; line-height: 1.7; }.docs-meta-row { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font: 10px var(--mono); }.docs-meta-row span { padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }

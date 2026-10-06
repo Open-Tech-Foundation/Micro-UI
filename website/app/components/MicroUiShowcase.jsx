@@ -4,6 +4,7 @@ const DEMO_TAGS = [
   "x-micro-ui-gradient-mixer",
   "x-micro-ui-gravity-lab",
   "x-micro-ui-poll-board",
+  "x-micro-ui-snake",
   "x-micro-ui-hero-preview",
 ];
 
@@ -593,6 +594,237 @@ async function registerMicroUiDemos() {
 
   if (!customElements.get(DEMO_TAGS[5])) {
     define(DEMO_TAGS[5], (el) => {
+      // ── Snake: canvas board, HUD re-render ──────────────────────────
+      // The board is drawn imperatively every tick; update(el) only
+      // re-renders the score/status HUD — the reconciler keeps the canvas
+      // element (and its pixels) in place. You steer with arrows/WASD or
+      // the on-screen pad; space pauses.
+      const COLS = 26;
+      const ROWS = 16;
+      const W = 520;
+      const H = 320;
+      const CW = W / COLS;
+      const CH = H / ROWS;
+      const TICK_MS = 130;
+
+      const DIRS = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 },
+      };
+      const OPPOSITE = { up: "down", down: "up", left: "right", right: "left" };
+      const KEYMAP = {
+        ArrowUp: "up", w: "up", W: "up",
+        ArrowDown: "down", s: "down", S: "down",
+        ArrowLeft: "left", a: "left", A: "left",
+        ArrowRight: "right", d: "right", D: "right",
+      };
+
+      let snake = [];
+      let dir = "right";
+      let pending = "right";
+      let food = { x: 18, y: 8 };
+      let score = 0;
+      let running = false;
+      let gameOver = false;
+
+      const emptyCells = () => {
+        const taken = new Set(snake.map((s) => `${s.x},${s.y}`));
+        const cells = [];
+        for (let x = 0; x < COLS; x++) {
+          for (let y = 0; y < ROWS; y++) {
+            if (!taken.has(`${x},${y}`)) cells.push({ x, y });
+          }
+        }
+        return cells;
+      };
+      const placeFood = () => {
+        const cells = emptyCells();
+        food = cells[(Math.random() * cells.length) | 0] || { x: 0, y: 0 };
+      };
+      const resetSnake = () => {
+        const cy = (ROWS / 2) | 0;
+        snake = [
+          { x: 6, y: cy },
+          { x: 5, y: cy },
+          { x: 4, y: cy },
+        ];
+        dir = "right";
+        pending = "right";
+        score = 0;
+        gameOver = false;
+        placeFood();
+      };
+      resetSnake();
+
+      const hitsBody = (x, y, grows) => {
+        // The tail cell frees up unless we are growing into it.
+        const body = grows ? snake : snake.slice(0, -1);
+        return body.some((s) => s.x === x && s.y === y);
+      };
+      const setDir = (name) => {
+        if (!name || name === OPPOSITE[dir]) return;
+        pending = name;
+      };
+
+      const draw = () => {
+        const canvas = el.querySelector("canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#101418";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(148,163,184,0.07)";
+        ctx.lineWidth = 1;
+        for (let x = 1; x < COLS; x++) {
+          ctx.beginPath();
+          ctx.moveTo(x * CW, 0);
+          ctx.lineTo(x * CW, H);
+          ctx.stroke();
+        }
+        for (let y = 1; y < ROWS; y++) {
+          ctx.beginPath();
+          ctx.moveTo(0, y * CH);
+          ctx.lineTo(W, y * CH);
+          ctx.stroke();
+        }
+        // food
+        ctx.beginPath();
+        ctx.arc(food.x * CW + CW / 2, food.y * CH + CH / 2, Math.min(CW, CH) * 0.36, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff6b35";
+        ctx.shadowColor = "#ff6b35";
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // snake
+        snake.forEach((seg, i) => {
+          const pad = 1.5;
+          ctx.fillStyle = i === 0 ? "#b8f25a" : "#4ade80";
+          ctx.beginPath();
+          ctx.roundRect(seg.x * CW + pad, seg.y * CH + pad, CW - pad * 2, CH - pad * 2, 5);
+          ctx.fill();
+        });
+        if (gameOver) {
+          ctx.fillStyle = "rgba(16,20,24,0.72)";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#f3f5f7";
+          ctx.font = "700 22px Manrope, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`Game over · ${score} pts`, W / 2, H / 2 - 4);
+          ctx.fillStyle = "#9aa4ae";
+          ctx.font = "12px 'DM Mono', monospace";
+          ctx.fillText("Press Restart to play again", W / 2, H / 2 + 22);
+        } else if (!running) {
+          ctx.fillStyle = "rgba(16,20,24,0.55)";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#f3f5f7";
+          ctx.font = "700 20px Manrope, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(score === 0 && snake.length === 3 ? "Press Play" : "Paused", W / 2, H / 2 + 7);
+        }
+      };
+
+      const stepSnake = () => {
+        if (!running || gameOver) return;
+        if (pending !== OPPOSITE[dir]) dir = pending;
+        const head = snake[0];
+        const d = DIRS[dir];
+        const nx = head.x + d.x;
+        const ny = head.y + d.y;
+        const grows = nx === food.x && ny === food.y;
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || hitsBody(nx, ny, grows)) {
+          gameOver = true;
+          running = false;
+          draw();
+          update(el);
+          return;
+        }
+        snake.unshift({ x: nx, y: ny });
+        if (grows) {
+          score += 1;
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+        update(el);
+      };
+
+      onReady(() => {
+        draw();
+        const timer = window.setInterval(stepSnake, TICK_MS);
+        const onKey = (event) => {
+          const next = KEYMAP[event.key];
+          if (!next) {
+            if (event.key === " ") {
+              event.preventDefault();
+              if (gameOver) {
+                resetSnake();
+                running = true;
+              } else {
+                running = !running;
+              }
+              draw();
+              update(el);
+            }
+            return;
+          }
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+            event.preventDefault();
+          }
+          if (gameOver || !running) return;
+          setDir(next);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => {
+          window.clearInterval(timer);
+          window.removeEventListener("keydown", onKey);
+        };
+      });
+
+      const restart = () => {
+        resetSnake();
+        running = true;
+        draw();
+        update(el);
+      };
+
+      return () => html`
+        <section class="micro-demo-card snake-demo" aria-label="Snake micro-app">
+          <div class="micro-demo-topline">
+            <div><span class="micro-demo-kicker">Keyboard + touch</span><h3>Snake</h3></div>
+            <span class="micro-demo-count">${score} pts</span>
+          </div>
+          <canvas class="snake-canvas" width="520" height="320" aria-label="Snake board. Use arrow keys or the pad to steer."></canvas>
+          <div class="snake-controls" role="group" aria-label="Game controls">
+            <button type="button" class=${running && !gameOver ? "is-active" : ""} aria-pressed=${running && !gameOver} onclick=${() => {
+              if (gameOver) {
+                restart();
+              } else {
+                running = !running;
+                draw();
+                update(el);
+              }
+            }}>${gameOver ? "Play again" : running ? "Pause" : "Play"}</button>
+            <button type="button" onclick=${restart}>Restart</button>
+            <span class="snake-status">${gameOver ? "Game over" : !running ? "Press Play to start" : "Eat, grow, don't crash"}</span>
+          </div>
+          <div class="snake-pad" role="group" aria-label="Direction pad">
+            <span />
+            <button type="button" aria-label="Move up" onclick=${() => { if (!gameOver && running) setDir("up"); }}>▲</button>
+            <span />
+            <button type="button" aria-label="Move left" onclick=${() => { if (!gameOver && running) setDir("left"); }}>◀</button>
+            <button type="button" aria-label="Move down" onclick=${() => { if (!gameOver && running) setDir("down"); }}>▼</button>
+            <button type="button" aria-label="Move right" onclick=${() => { if (!gameOver && running) setDir("right"); }}>▶</button>
+          </div>
+          <p class="micro-demo-caption">Arrows / WASD to steer, space to pause — eat, grow, don't hit the walls.</p>
+        </section>
+      `;
+    });
+  }
+
+  if (!customElements.get(DEMO_TAGS[6])) {
+    define(DEMO_TAGS[5], (el) => {
       let tasks = [
         { id: 1, label: "Keep the API clear", done: true },
         { id: 2, label: "Ship one interaction", done: true },
@@ -646,7 +878,7 @@ export function MicroUiShowcase() {
 
 // Every gallery app lives inside an OS-style window frame: traffic lights and
 // a title bar drawn by the site, the Micro-UI element as the window body. One
-// wrapper for all six keeps the chrome identical without touching the demo
+// wrapper for all demos keeps the chrome identical without touching the demo
 // definitions above.
 export function AppWindow({ title, children }) {
   return (
@@ -692,6 +924,12 @@ export default function MicroAppsGallery() {
           <x-micro-ui-poll-board />
         </AppWindow>
         <div className="micro-app-caption"><strong>05 / Poll board</strong><span>Votes · live bars · ranks</span></div>
+      </article>
+      <article className="micro-app-card micro-app-card--snake">
+        <AppWindow title="Snake">
+          <x-micro-ui-snake />
+        </AppWindow>
+        <div className="micro-app-caption"><strong>06 / Snake</strong><span>Canvas loop · keyboard + touch</span></div>
       </article>
     </div>
   );
