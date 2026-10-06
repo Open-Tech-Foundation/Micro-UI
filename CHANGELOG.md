@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Added a seventh live example, Snake: a fully user-playable canvas game (arrow keys/WASD, on-screen direction pad, space to pause, Play/Restart controls, score HUD, game-over overlay) ticking at 130 ms. Like the Gravity lab, the board is drawn imperatively while `update()` re-renders only the HUD. The landing gallery now shows six micro-apps.
+- Added a seventh live example, Snake: a fully user-playable canvas game (arrow keys/WASD, space to pause, Play/Restart controls, score HUD, game-over overlay) ticking at 130 ms. Like the Gravity lab, the board is drawn imperatively while `update()` re-renders only the HUD. The landing gallery now shows six micro-apps.
+- Changed the Snake example: the on-screen direction pad is gone (keyboard-only steering), and a Classic/Inverted mode toggle flips every arrow to steer the opposite direction — via the Mode button or the `M` key — with the HUD naming the active control scheme.
 - Added a standalone OTF Web marketing site under `website/`, including an SSG-safe interactive Micro-UI build-queue app, responsive marketing content, favicon, and content checks. `tasks.toml` now includes the site as a workspace member and exposes `tsr website` for local development.
 - Added a multi-page MDX documentation tree under `website/app/docs/`, using the official OTF Web docs layout, navigation metadata, and README-derived API and getting-started content.
 - Added five distinct live Micro-UI examples to the public site: a keyed build queue, lifecycle timer, easing playground, canvas sketchpad, and gradient mixer.

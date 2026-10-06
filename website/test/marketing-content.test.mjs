@@ -52,8 +52,10 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).toContain("Snake");
   expect(showcase).toContain("snake-canvas");
   expect(showcase).toContain("stepSnake");
-  expect(showcase).toContain("snake-pad");
+  expect(showcase).toContain("toggleMode");
+  expect(showcase).toContain("inverted");
   expect(showcase).toContain("setDir");
+  expect(showcase).not.toContain("snake-pad");
   expect(showcase).toContain("06 / Snake");
   expect(showcase).toContain("os-window");
   expect(showcase).toContain("os-window-title");

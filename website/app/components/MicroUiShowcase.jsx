@@ -597,8 +597,9 @@ async function registerMicroUiDemos() {
       // ── Snake: canvas board, HUD re-render ──────────────────────────
       // The board is drawn imperatively every tick; update(el) only
       // re-renders the score/status HUD — the reconciler keeps the canvas
-      // element (and its pixels) in place. You steer with arrows/WASD or
-      // the on-screen pad; space pauses.
+      // element (and its pixels) in place. You steer with arrows/WASD and
+      // can flip to Inverted mode (M), where every arrow steers opposite;
+      // space pauses.
       const COLS = 26;
       const ROWS = 16;
       const W = 520;
@@ -628,6 +629,7 @@ async function registerMicroUiDemos() {
       let score = 0;
       let running = false;
       let gameOver = false;
+      let inverted = false;
 
       const emptyCells = () => {
         const taken = new Set(snake.map((s) => `${s.x},${s.y}`));
@@ -664,8 +666,15 @@ async function registerMicroUiDemos() {
         return body.some((s) => s.x === x && s.y === y);
       };
       const setDir = (name) => {
-        if (!name || name === OPPOSITE[dir]) return;
-        pending = name;
+        if (!name) return;
+        // Inverted mode flips every arrow: up steers down, left steers right.
+        const steered = inverted ? OPPOSITE[name] : name;
+        if (steered === OPPOSITE[dir]) return;
+        pending = steered;
+      };
+      const toggleMode = () => {
+        inverted = !inverted;
+        update(el);
       };
 
       const draw = () => {
@@ -754,6 +763,10 @@ async function registerMicroUiDemos() {
         draw();
         const timer = window.setInterval(stepSnake, TICK_MS);
         const onKey = (event) => {
+          if (event.key === "m" || event.key === "M") {
+            toggleMode();
+            return;
+          }
           const next = KEYMAP[event.key];
           if (!next) {
             if (event.key === " ") {
@@ -807,17 +820,10 @@ async function registerMicroUiDemos() {
               }
             }}>${gameOver ? "Play again" : running ? "Pause" : "Play"}</button>
             <button type="button" onclick=${restart}>Restart</button>
-            <span class="snake-status">${gameOver ? "Game over" : !running ? "Press Play to start" : "Eat, grow, don't crash"}</span>
+            <button type="button" aria-pressed=${inverted} onclick=${toggleMode}>Mode: ${inverted ? "Inverted" : "Classic"}</button>
+            <span class="snake-status">${gameOver ? "Game over" : !running ? "Press Play to start" : inverted ? "Inverted controls — every arrow steers opposite" : "Classic controls"}</span>
           </div>
-          <div class="snake-pad" role="group" aria-label="Direction pad">
-            <span />
-            <button type="button" aria-label="Move up" onclick=${() => { if (!gameOver && running) setDir("up"); }}>▲</button>
-            <span />
-            <button type="button" aria-label="Move left" onclick=${() => { if (!gameOver && running) setDir("left"); }}>◀</button>
-            <button type="button" aria-label="Move down" onclick=${() => { if (!gameOver && running) setDir("down"); }}>▼</button>
-            <button type="button" aria-label="Move right" onclick=${() => { if (!gameOver && running) setDir("right"); }}>▶</button>
-          </div>
-          <p class="micro-demo-caption">Arrows / WASD to steer, space to pause — eat, grow, don't hit the walls.</p>
+          <p class="micro-demo-caption">Arrows / WASD to steer, M for Inverted mode, space to pause — eat, grow, don't hit the walls.</p>
         </section>
       `;
     });
@@ -929,7 +935,7 @@ export default function MicroAppsGallery() {
         <AppWindow title="Snake">
           <x-micro-ui-snake />
         </AppWindow>
-        <div className="micro-app-caption"><strong>06 / Snake</strong><span>Canvas loop · keyboard + touch</span></div>
+        <div className="micro-app-caption"><strong>06 / Snake</strong><span>Canvas loop · classic + inverted</span></div>
       </article>
     </div>
   );

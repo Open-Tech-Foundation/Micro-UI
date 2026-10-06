@@ -231,9 +231,6 @@ x-micro-ui-kanban, x-micro-ui-canvas-pad, x-micro-ui-gradient-mixer, x-micro-ui-
 .snake-controls button { padding: 7px 10px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px var(--mono); cursor: pointer; }
 .snake-controls button.is-active, .snake-controls button:hover { border-color: #4ade80; color: #f3f5f7; background: #2a313a; }
 .snake-status { margin-left: auto; color: #9aa4ae; font: 10px var(--mono); }
-.snake-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 36px); justify-content: end; gap: 5px; margin-top: 12px; }
-.snake-pad button { border: 1px solid #3a424b; border-radius: 7px; color: #d9dee2; background: #252b33; font-size: 13px; cursor: pointer; }
-.snake-pad button:hover { border-color: #4ade80; color: #4ade80; }
 .snake-demo .micro-demo-kicker { color: #4ade80; }
 .kanban-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .kanban-col { min-width: 0; padding: 10px; border: 1px solid #303740; border-radius: 9px; background: #20262e; transition: border-color .15s ease, background .15s ease; }
