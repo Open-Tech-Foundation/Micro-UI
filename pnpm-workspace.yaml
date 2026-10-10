@@ -5,3 +5,5 @@ packages:
 allowBuilds:
   '@opentf/web-compiler': true
   esbuild: true
+patchedDependencies:
+  '@opentf/web-cli@1.26.0': patches/@opentf__web-cli@1.26.0.patch

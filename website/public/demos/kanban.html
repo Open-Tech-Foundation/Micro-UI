@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kanban — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside a sandboxed iframe on the landing page. Nothing is shared with
+         the site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: system-ui, sans-serif;
+      }
+      button, input { font: inherit; }
+      .micro-demo-card { padding: 27px; color: #f3f5f7; background: #1d2229; }
+      .micro-demo-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .micro-demo-kicker { color: #ff9672; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .micro-demo-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .micro-demo-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .micro-demo-form { display: flex; gap: 8px; margin-top: 24px; }
+      .micro-demo-form input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #3a424b; border-radius: 8px; outline: none; color: #f3f5f7; background: #252b33; font-size: 12px; }
+      .micro-demo-form button { padding: 0 13px; border: 0; border-radius: 8px; color: #24140e; background: #ff9672; font-size: 11px; font-weight: 800; cursor: pointer; }
+      .micro-demo-caption { margin: 16px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .kanban-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+      .kanban-col { min-width: 0; padding: 10px; border: 1px solid #303740; border-radius: 9px; background: #20262e; transition: border-color .15s ease, background .15s ease; }
+      .kanban-col.is-drop { border-color: #f4839b; background: #2a222b; }
+      .kanban-col-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 8px; color: #e4e8eb; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; }
+      .kanban-col-head em { margin-left: auto; color: #9aa4ae; font-style: normal; }
+      .kanban-col-icon { font-size: 11px; }
+      .kanban-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+      .kanban-list li { display: grid; align-content: center; min-height: 56px; padding: 8px 9px; border: 1px solid #303740; border-radius: 8px; background: #252b33; font-size: 12px; cursor: grab; touch-action: pan-y; }
+      .kanban-list li:active { cursor: grabbing; }
+      .kanban-list li.is-dragging { position: relative; z-index: 5; opacity: .92; cursor: grabbing; box-shadow: 0 14px 28px rgba(0,0,0,.45); }
+      .kanban-demo.is-dragging, .kanban-demo.is-dragging * { cursor: grabbing !important; }
+      .kanban-list li > span:first-child { display: block; color: #e4e8eb; line-height: 1.45; }
+      .kanban-empty { color: #8e989f !important; font: 11px "DM Mono", ui-monospace, monospace; }
+      .kanban-demo .micro-demo-kicker { color: #f4839b; }
+      .kanban-demo .micro-demo-form button { color: #2b0f18; background: #f4839b; }
+      .kanban-demo .micro-demo-form input:focus { border-color: #f4839b; box-shadow: 0 0 0 3px rgba(244,131,155,.14); }
+      @media (max-width: 480px) {
+        .micro-demo-card { padding: 19px; }
+        .micro-demo-form { flex-direction: column; }
+        .micro-demo-form button { min-height: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Kanban: keyed cards moving across columns.
+      // One keyed list per column; a card moving keeps its node while its
+      // parent changes, which is the reconciler behavior this card exists to
+      // show. New cards land in Now.
+      define("x-kanban", (el) => {
+        let draft = "";
+        let nextId = 6;
+        let dragging = null;
+        let dropCol = null;
+        let downAt = null;
+        let columns = [
+          {
+            id: "now",
+            title: "Now",
+            icon: "●",
+            tone: "#f4839b",
+            cards: [
+              { id: 1, label: "Ship a focused interaction" },
+              { id: 2, label: "Keep the bundle easy to understand" },
+            ],
+          },
+          {
+            id: "next",
+            title: "Next",
+            icon: "○",
+            tone: "#9aa4ae",
+            cards: [
+              { id: 3, label: "Let the browser do the work" },
+              { id: 4, label: "Write the release notes" },
+            ],
+          },
+          { id: "done", title: "Done", icon: "✓", tone: "#8af2b8", cards: [{ id: 5, label: "Define the API" }] },
+        ];
+
+        const count = () => columns.reduce((n, c) => n + c.cards.length, 0);
+        const addCard = () => {
+          const label = draft.trim();
+          if (!label) return;
+          columns = columns.map((c) =>
+            c.id === "now" ? { ...c, cards: [...c.cards, { id: nextId++, label }] } : c,
+          );
+          draft = "";
+          update(el);
+        };
+        // Pointer-based dragging: one code path for mouse, touch, and pen.
+        // HTML5 drag-and-drop never fires on touch screens, so the card tracks
+        // the pointer itself. touch-action: pan-y (in CSS) keeps vertical page
+        // scroll working; a horizontal move past 8px becomes a drag.
+        const colAt = (x, y) => {
+          const cols = el.querySelectorAll(".kanban-col");
+          for (const c of cols) {
+            const b = c.getBoundingClientRect();
+            if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) {
+              const idx = [...cols].indexOf(c);
+              return columns[idx].id;
+            }
+          }
+          return null;
+        };
+        const onCardDown = (event, id) => {
+          // Capture keeps the move/up stream coming even off-element. It throws
+          // for a pointer that is not active; the drag still works, only less
+          // forgiving outside the card — so a failed capture never aborts it.
+          try {
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          } catch {
+            /* keep going without capture */
+          }
+          downAt = {
+            id,
+            x: event.clientX,
+            y: event.clientY,
+            el: event.currentTarget,
+          };
+        };
+        const onCardMove = (event) => {
+          if (!downAt) return;
+          let started = false;
+          if (dragging === null) {
+            if (Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) < 8) return;
+            dragging = downAt.id;
+            started = true;
+          }
+          const over = colAt(event.clientX, event.clientY);
+          // The card itself follows the cursor: translate from the grab point.
+          // Set imperatively — the li carries no style binding, so reconciling
+          // leaves it alone, and it is cleared on release below.
+          downAt.el.style.transform =
+            `translate(${event.clientX - downAt.x}px, ${event.clientY - downAt.y}px)`;
+          // Render on activation even mid-column: that is what paints the
+          // is-dragging cursor and the origin column highlight. Without it the
+          // class only appears after crossing into another column.
+          if (started || over !== dropCol) {
+            dropCol = over;
+            update(el);
+          }
+        };
+        const clearGhost = () => {
+          if (downAt?.el?.isConnected) downAt.el.style.transform = "";
+        };
+        const onCardUp = () => {
+          if (dragging !== null && dropCol !== null) dropCard(dropCol);
+          // The moved node keeps its identity across the re-render, so an
+          // uncleared transform would stick to it in its new column.
+          clearGhost();
+          downAt = null;
+          if (dragging !== null || dropCol !== null) {
+            dragging = null;
+            dropCol = null;
+            update(el);
+          }
+        };
+        const dropCard = (colId) => {
+          if (dragging === null) return;
+          const id = dragging;
+          const at = columns.findIndex((c) => c.cards.some((k) => k.id === id));
+          if (at === -1) return;
+          // Dropping back onto the origin column is a no-op: without this the
+          // remove-branch below matches first and the card is destroyed.
+          if (columns[at].id === colId) {
+            dragging = null;
+            dropCol = null;
+            update(el);
+            return;
+          }
+          const card = columns[at].cards.find((k) => k.id === id);
+          columns = columns.map((c) => {
+            if (c.id === columns[at].id) return { ...c, cards: c.cards.filter((k) => k.id !== id) };
+            if (c.id === colId) return { ...c, cards: [...c.cards, card] };
+            return c;
+          });
+          dragging = null;
+          dropCol = null;
+          update(el);
+        };
+
+        return () => html`
+          <section class=${`micro-demo-card kanban-demo ${dragging !== null ? "is-dragging" : ""}`} aria-label="Kanban micro-app">
+            <div class="micro-demo-topline">
+              <div>
+                <span class="micro-demo-kicker">Keyed lists</span>
+                <h3>Kanban</h3>
+              </div>
+              <span class="micro-demo-count">${count()} cards</span>
+            </div>
+            <form class="micro-demo-form" onsubmit=${(event) => { event.preventDefault(); addCard(); }}>
+              <input aria-label="New card" placeholder="Add a card to Now..." value=${draft} oninput=${(event) => { draft = event.currentTarget.value; }} />
+              <button type="submit">Add</button>
+            </form>
+            <div class="kanban-cols">
+              ${columns.map((col) => html`
+                <div class=${`kanban-col ${dropCol === col.id ? "is-drop" : ""}`} key=${col.id}>
+                  <div class="kanban-col-head"><span class="kanban-col-icon" style=${`color:${col.tone}`} aria-hidden="true">${col.icon}</span><span>${col.title}</span><em>${col.cards.length}</em></div>
+                  <ul class="kanban-list">
+                    ${col.cards.length
+                      ? col.cards.map((card) => html`
+                          <li key=${card.id} class=${dragging === card.id ? "is-dragging" : ""}
+                            onpointerdown=${(event) => onCardDown(event, card.id)}
+                            onpointermove=${onCardMove}
+                            onpointerup=${onCardUp}
+                            onpointercancel=${onCardUp}>
+                            <span>${card.label}</span>
+                          </li>
+                        `)
+                      : html`<li class="kanban-empty">Empty.</li>`}
+                  </ul>
+                </div>
+              `)}
+            </div>
+            <p class="micro-demo-caption">Drag cards between columns.</p>
+          </section>
+        `;
+      });
+
+      mount(document.getElementById("app"), "x-kanban");
+    </script>
+  </body>
+</html>

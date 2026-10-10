@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Map explorer — Micro-UI micro-app</title>
+    <style>
+    /* Self-contained: this file ships its own styles and logic, and runs
+       inside an iframe on the landing page. Nothing is shared with the
+       site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: "Manrope", system-ui, sans-serif;
+      }
+      button, input { font: inherit; }
+      .map-card { padding: 27px; }
+      .map-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .map-kicker { color: #75e2f2; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .map-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .map-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .map-canvas { display: block; width: 100%; height: 200px; margin: 20px 0 12px; border: 1px solid #3a424b; border-radius: 9px; background: #101418; cursor: grab; touch-action: none; }
+      .map-canvas:active { cursor: grabbing; }
+      .map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .map-controls button { padding: 7px 10px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .map-controls button:hover { border-color: #75e2f2; color: #f3f5f7; background: #2a313a; }
+      .map-coords { margin-left: auto; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .map-places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .map-places button { padding: 6px 10px; border: 1px solid #3a424b; border-radius: 999px; color: #d9dee2; background: #252b33; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .map-places button.is-active, .map-places button:hover { border-color: #75e2f2; color: #06212a; background: #75e2f2; }
+      .map-places button.is-active { font-weight: 800; }
+      .map-caption { margin: 16px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .map-caption a { color: #75e2f2; }
+      @media (max-width: 480px) {
+        .map-card { padding: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, onReady, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Map explorer: slippy OSM tiles on canvas + markers + search.
+      // Zero dependencies besides the Micro-UI runtime. The canvas draws
+      // raster tiles from the public OpenStreetMap tile server with the
+      // standard slippy-map math, markers are projected imperatively, and
+      // update(el) only re-renders the HUD — the reconciler keeps the
+      // canvas element (and its pixels) in place.
+      define("x-map-explorer", (el) => {
+        const W = 520;
+        const H = 220;
+        const TILE = 256;
+        const MIN_ZOOM = 2;
+        const MAX_ZOOM = 6;
+        const MAX_LAT = 85.0511;
+        const PLACES = [
+          { id: "berlin", name: "Berlin", country: "Germany", lat: 52.52, lon: 13.405 },
+          { id: "paris", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
+          { id: "london", name: "London", country: "UK", lat: 51.5074, lon: -0.1278 },
+          { id: "new-york", name: "New York", country: "USA", lat: 40.7128, lon: -74.006 },
+          { id: "tokyo", name: "Tokyo", country: "Japan", lat: 35.6762, lon: 139.6503 },
+          { id: "sydney", name: "Sydney", country: "Australia", lat: -33.8688, lon: 151.2093 },
+        ];
+
+        let center = { lat: 30, lon: 10 };
+        let zoom = 2;
+        let selectedId = "paris";
+        let pins = [];
+        let nextPin = 1;
+
+        const clampLat = (lat) => Math.max(-MAX_LAT, Math.min(MAX_LAT, lat));
+        const wrapLon = (lon) => ((lon + 540) % 360) - 180;
+        const scale = () => 2 ** zoom;
+
+        const project = (lat, lon) => {
+          const n = scale();
+          const x = ((lon + 180) / 360) * n * TILE;
+          const rad = (clampLat(lat) * Math.PI) / 180;
+          const y = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n * TILE;
+          return { x, y };
+        };
+        const unproject = (x, y) => {
+          const n = scale();
+          const lon = (x / (n * TILE)) * 360 - 180;
+          const t = Math.PI * (1 - (2 * y) / (n * TILE));
+          const lat = (Math.atan((Math.E ** t - Math.E ** -t) / 2) * 180) / Math.PI;
+          return { lat: clampLat(lat), lon: wrapLon(lon) };
+        };
+
+        const tileCache = new Map();
+        const tileUrl = (x, y) => `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
+        const getTile = (x, y, redraw) => {
+          const n = scale();
+          const nx = ((x % n) + n) % n;
+          if (y < 0 || y >= n) return null;
+          const key = `${zoom}/${nx}/${y}`;
+          if (!tileCache.has(key)) {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => redraw();
+            img.onerror = () => redraw();
+            img.src = tileUrl(nx, y);
+            tileCache.set(key, img);
+          }
+          return tileCache.get(key);
+        };
+
+        const draw = () => {
+          const canvas = el.querySelector("canvas");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          const c = project(center.lat, center.lon);
+          const left = c.x - W / 2;
+          const top = c.y - H / 2;
+          ctx.fillStyle = "#101418";
+          ctx.fillRect(0, 0, W, H);
+
+          const x0 = Math.floor(left / TILE);
+          const y0 = Math.floor(top / TILE);
+          const x1 = Math.floor((left + W) / TILE);
+          const y1 = Math.floor((top + H) / TILE);
+          for (let tx = x0; tx <= x1; tx++) {
+            for (let ty = y0; ty <= y1; ty++) {
+              const dx = tx * TILE - left;
+              const dy = ty * TILE - top;
+              const img = getTile(tx, ty, draw);
+              if (img && img.complete && img.naturalWidth > 0) {
+                try {
+                  ctx.drawImage(img, dx, dy);
+                } catch {
+                  ctx.fillStyle = "#1c232c";
+                  ctx.fillRect(dx, dy, TILE, TILE);
+                }
+              } else {
+                ctx.fillStyle = "#1c232c";
+                ctx.fillRect(dx, dy, TILE, TILE);
+                ctx.strokeStyle = "rgba(148,163,184,0.12)";
+                ctx.strokeRect(dx + 0.5, dy + 0.5, TILE - 1, TILE - 1);
+              }
+            }
+          }
+
+          const marker = (sx, sy, fill, isActive, label) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, isActive ? 9 : 7, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.globalAlpha = 0.9;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#101418";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            if (isActive && label) {
+              ctx.font = "600 11px 'DM Mono', monospace";
+              const w = ctx.measureText(label).width + 14;
+              const bx = Math.min(Math.max(sx - w / 2, 4), W - w - 4);
+              ctx.fillStyle = "rgba(16,20,24,0.88)";
+              ctx.beginPath();
+              ctx.roundRect(bx, sy - 32, w, 20, 6);
+              ctx.fill();
+              ctx.fillStyle = "#f3f5f7";
+              ctx.textAlign = "center";
+              ctx.fillText(label, bx + w / 2, sy - 18);
+            }
+          };
+
+          for (const pin of pins) {
+            const p = project(pin.lat, pin.lon);
+            const sx = p.x - left;
+            const sy = p.y - top;
+            if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue;
+            marker(sx, sy, "#ff9672", selectedId === pin.id, pin.label);
+          }
+          for (const place of PLACES) {
+            const p = project(place.lat, place.lon);
+            const sx = p.x - left;
+            const sy = p.y - top;
+            if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue;
+            marker(sx, sy, "#75e2f2", selectedId === place.id, place.name);
+          }
+        };
+
+        const flyTo = (place) => {
+          center = { lat: place.lat, lon: place.lon };
+          selectedId = place.id;
+          if (zoom < 3) zoom = 4;
+          draw();
+          update(el);
+        };
+        const zoomBy = (delta) => {
+          zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom + delta));
+          draw();
+          update(el);
+        };
+
+        onReady(() => {
+          draw();
+          const canvas = el.querySelector("canvas");
+          let down = null;
+
+          const toLocal = (event) => {
+            const bounds = canvas.getBoundingClientRect();
+            return {
+              x: (event.clientX - bounds.left) * (canvas.width / bounds.width),
+              y: (event.clientY - bounds.top) * (canvas.height / bounds.height),
+            };
+          };
+          const onDown = (event) => {
+            // Capture keeps the move/up stream coming even off-element. It
+            // throws for a pointer that is not active; the drag still works,
+            // only less forgiving outside the canvas — so a failed capture
+            // never aborts the gesture.
+            try {
+              canvas.setPointerCapture?.(event.pointerId);
+            } catch {
+              /* keep going without capture */
+            }
+            const at = toLocal(event);
+            const c = project(center.lat, center.lon);
+            down = { sx: event.clientX, sy: event.clientY, at, cx: c.x, cy: c.y, moved: false };
+          };
+          const onMove = (event) => {
+            if (!down) return;
+            const bounds = canvas.getBoundingClientRect();
+            const kx = canvas.width / bounds.width;
+            const ky = canvas.height / bounds.height;
+            const dx = (event.clientX - down.sx) * kx;
+            const dy = (event.clientY - down.sy) * ky;
+            if (Math.hypot(dx, dy) > 4) down.moved = true;
+            if (!down.moved) return;
+            const pos = unproject(down.cx - dx, down.cy - dy);
+            center = { lat: pos.lat, lon: pos.lon };
+            draw();
+          };
+          const onUp = () => {
+            if (!down) return;
+            const wasDrag = down.moved;
+            const start = down;
+            down = null;
+            if (wasDrag) {
+              update(el);
+              return;
+            }
+            // Click (not a drag): drop a pin where the user clicked.
+            const c = project(center.lat, center.lon);
+            const left = c.x - W / 2;
+            const top = c.y - H / 2;
+            const at = start.at;
+            const pos = unproject(left + at.x, top + at.y);
+            const id = `pin-${nextPin}`;
+            pins = [...pins, { id, label: `Pin ${nextPin}`, lat: pos.lat, lon: pos.lon }];
+            nextPin += 1;
+            selectedId = id;
+            if (pins.length > 20) pins = pins.slice(-20);
+            draw();
+            update(el);
+          };
+
+          canvas.addEventListener("pointerdown", onDown);
+          canvas.addEventListener("pointermove", onMove);
+          canvas.addEventListener("pointerup", onUp);
+          canvas.addEventListener("pointercancel", () => {
+            down = null;
+          });
+          return () => {
+            canvas.removeEventListener("pointerdown", onDown);
+            canvas.removeEventListener("pointermove", onMove);
+            canvas.removeEventListener("pointerup", onUp);
+          };
+        });
+
+      return () => {
+        const selected =
+          PLACES.find((p) => p.id === selectedId) || pins.find((p) => p.id === selectedId);
+
+          return html`
+            <section class="map-card" aria-label="Map explorer micro-app">
+              <div class="map-topline">
+                <div><span class="map-kicker">Tiles + markers</span><h3>Map explorer</h3></div>
+                <span class="map-count">z${zoom} · ${pins.length} pin${pins.length !== 1 ? "s" : ""}</span>
+              </div>
+              <canvas class="map-canvas" width="520" height="220" aria-label="World map. Drag to pan, click to drop a pin."></canvas>
+              <div class="map-controls" role="group" aria-label="Map controls">
+                <button type="button" aria-label="Zoom out" onclick=${() => zoomBy(-1)}>−</button>
+                <button type="button" aria-label="Zoom in" onclick=${() => zoomBy(1)}>+</button>
+                <button type="button" onclick=${() => { center = { lat: 30, lon: 10 }; zoom = 2; draw(); update(el); }}>Reset</button>
+                <button type="button" onclick=${() => { pins = []; draw(); update(el); }}>Clear pins</button>
+                <span class="map-coords">${center.lat.toFixed(2)}°, ${center.lon.toFixed(2)}°${selected ? ` · ${selected.name || selected.label}` : ""}</span>
+              </div>
+              <div class="map-places" role="group" aria-label="Places">
+                ${PLACES.map((place) => html`
+                  <button type="button" key=${place.id} class=${selectedId === place.id ? "is-active" : ""} aria-pressed=${selectedId === place.id} onclick=${() => flyTo(place)}>
+                    ${place.name}
+                  </button>
+                `)}
+              </div>
+              <p class="map-caption">Drag to pan · click the map to drop a pin · tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
+            </section>
+          `;
+        };
+      });
+
+      mount(document.getElementById("app"), "x-map-explorer");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gradient mixer — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside a sandboxed iframe on the landing page. Nothing is shared with
+         the site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: system-ui, sans-serif;
+      }
+      button, input { font: inherit; }
+      .micro-demo-card { padding: 27px; color: #f3f5f7; background: #1d2229; }
+      .micro-demo-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .micro-demo-kicker { color: #ff9672; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .micro-demo-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .micro-demo-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .micro-demo-caption { margin: 16px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .gradient-preview { display: grid; place-items: center; height: 112px; margin: 20px 0 14px; border: 1px solid rgba(21,24,29,.15); border-radius: 10px; color: rgba(21,24,29,.7); font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; }
+      .gradient-preview span { padding: 6px 8px; border-radius: 5px; background: rgba(255,255,255,.62); }
+      .gradient-fields { display: flex; justify-content: space-between; gap: 12px; }
+      .gradient-fields label, .gradient-angle { display: flex; align-items: center; gap: 7px; color: #e5d49a; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; }
+      .gradient-fields input { width: 28px; height: 22px; padding: 0; border: 1px solid #8a7a3f; border-radius: 5px; background: transparent; cursor: pointer; }
+      .gradient-angle { margin-top: 13px; }
+      .gradient-angle input { min-width: 0; flex: 1; accent-color: #c5a52e; }
+      .gradient-angle output { min-width: 32px; color: #e5d49a; text-align: right; }
+      .gradient-code { display: block; min-width: 0; flex: 1; overflow: hidden; color: #e5d49a; font: 9px "DM Mono", ui-monospace, monospace; text-overflow: ellipsis; white-space: nowrap; }
+      .gradient-copyrow { display: flex; align-items: center; gap: 8px; margin-top: 13px; }
+      .gradient-copyrow button { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #8a7a3f; border-radius: 6px; color: #e5d49a; background: transparent; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .gradient-copyrow button:hover { color: #1d2229; background: #c5a52e; }
+      @media (max-width: 480px) {
+        .micro-demo-card { padding: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      define("x-gradient-mixer", (el) => {
+        let start = "#ff6b35";
+        let end = "#536dfe";
+        let angle = 135;
+        let copied = false;
+
+        const css = () => `linear-gradient(${angle}deg, ${start}, ${end})`;
+        const copyCss = async () => {
+          try {
+            await navigator.clipboard.writeText(css());
+          } catch {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = css();
+              el.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            } catch {
+              /* sandboxed iframes may refuse clipboard access */
+            }
+          }
+          copied = true;
+          update(el);
+          setTimeout(() => {
+            copied = false;
+            update(el);
+          }, 1200);
+        };
+
+        return () => html`
+          <section class="micro-demo-card gradient-demo" aria-label="Gradient mixer micro-app">
+            <div class="micro-demo-topline">
+              <div><span class="micro-demo-kicker">Inputs + derived style</span><h3>Gradient mixer</h3></div>
+              <span class="micro-demo-count">${angle}°</span>
+            </div>
+            <div class="gradient-preview" style=${`background:linear-gradient(${angle}deg,${start},${end})`}><span>live preview</span></div>
+            <div class="gradient-fields">
+              <label>Start <input type="color" value=${start} aria-label="Gradient start color" oninput=${(event) => { start = event.currentTarget.value; update(el); }} /></label>
+              <label>End <input type="color" value=${end} aria-label="Gradient end color" oninput=${(event) => { end = event.currentTarget.value; update(el); }} /></label>
+            </div>
+            <label class="gradient-angle">Angle <input type="range" min="0" max="360" value=${angle} oninput=${(event) => { angle = Number(event.currentTarget.value); update(el); }} /><output>${angle}°</output></label>
+            <div class="gradient-copyrow">
+              <code class="gradient-code">linear-gradient(${angle}deg, ${start}, ${end})</code>
+              <button type="button" onclick=${copyCss}>${copied ? "Copied" : "Copy"}</button>
+            </div>
+            <p class="micro-demo-caption">Two native color inputs and one range derive the preview and CSS string.</p>
+          </section>
+        `;
+      });
+
+      mount(document.getElementById("app"), "x-gradient-mixer");
+    </script>
+  </body>
+</html>

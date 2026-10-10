@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@opentf/web-cli@1.26.0': d3afe575659e21a28d755a2a3a8af08758cb027c5cec1983a6c982620135aef8
+
 importers:
 
   .:
@@ -45,7 +48,7 @@ importers:
     devDependencies:
       '@opentf/web-cli':
         specifier: latest
-        version: 1.26.0(@opentf/web@0.28.0)
+        version: 1.26.0(patch_hash=d3afe575659e21a28d755a2a3a8af08758cb027c5cec1983a6c982620135aef8)(@opentf/web@0.28.0)
       tailwindcss:
         specifier: latest
         version: 4.3.3
@@ -594,7 +597,7 @@ snapshots:
 
   '@opentf/esrun-types@0.4.0': {}
 
-  '@opentf/web-cli@1.26.0(@opentf/web@0.28.0)':
+  '@opentf/web-cli@1.26.0(patch_hash=d3afe575659e21a28d755a2a3a8af08758cb027c5cec1983a6c982620135aef8)(@opentf/web@0.28.0)':
     dependencies:
       '@opentf/web': 0.28.0
       '@opentf/web-compiler': 0.17.0

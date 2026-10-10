@@ -14,61 +14,67 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(page).toContain("Build micro apps that feel");
   expect(page).toContain("a small functional runtime");
   expect(page).not.toContain("a tiny functional runtime");
+  expect(page).toContain("standalone single HTML file");
   expect(showcase).toContain('const MICRO_UI_CDN = "https://esm.sh/@opentf/micro-ui?min";');
   expect(showcase).toContain("await import(MICRO_UI_CDN)");
-  expect(showcase).toContain("x-micro-ui-kanban");
-  expect(showcase).toContain("x-micro-ui-canvas-pad");
-  expect(showcase).toContain("x-micro-ui-gradient-mixer");
-  expect(showcase).toContain("x-micro-ui-gravity-lab");
-  expect(showcase).toContain("x-micro-ui-poll-board");
-  expect(showcase).toContain("x-micro-ui-snake");
   expect(showcase).toContain("x-micro-ui-hero-preview");
+  expect(showcase).not.toContain("x-micro-ui-kanban");
+  expect(showcase).not.toContain("x-micro-ui-canvas-pad");
+  expect(showcase).not.toContain("x-micro-ui-gradient-mixer");
+  expect(showcase).not.toContain("x-micro-ui-gravity-lab");
+  expect(showcase).not.toContain("x-micro-ui-poll-board");
+  expect(showcase).not.toContain("x-micro-ui-snake");
+  expect(showcase).not.toContain("x-micro-ui-map");
   expect(showcase).not.toContain("x-micro-ui-focus-timer");
   expect(showcase).not.toContain("x-micro-ui-motion-lab");
   expect(showcase).toContain("hero-mini-app");
-  expect(showcase).toContain("Kanban");
-  expect(showcase).toContain("kanban-cols");
-  expect(showcase).toContain("kanban-col-icon");
-  expect(showcase).toContain("is-dragging");
-  expect(showcase).toContain("dropCard");
-  expect(showcase).toContain("onpointerdown");
-  expect(showcase).toContain("setPointerCapture");
-  expect(showcase).toContain("01 / Kanban");
   expect(showcase).toContain("Micro-UI micro-app · live preview");
   expect(showcase).toContain("toggleTask");
+  expect(showcase).toContain("Kanban");
+  expect(showcase).toContain("01 / Kanban");
   expect(showcase).toContain("Sketchpad");
   expect(showcase).toContain("Gradient mixer");
-  expect(showcase).toContain("navigator.clipboard");
-  expect(showcase).toContain("gradient-copyrow");
-  expect(showcase).toContain("brushSize");
-  expect(showcase).toContain("key=${card.id}");
   expect(showcase).toContain("Gravity lab");
-  expect(showcase).toContain("gravity-canvas");
-  expect(showcase).toContain("stepWorld");
+  expect(showcase).toContain("04 / Gravity lab");
   expect(showcase).toContain("Poll board");
-  expect(showcase).toContain("poll-track");
-  expect(showcase).toContain("castVote");
   expect(showcase).toContain("05 / Poll board");
   expect(showcase).toContain("Snake");
-  expect(showcase).toContain("snake-canvas");
-  expect(showcase).toContain("stepSnake");
-  expect(showcase).toContain("toggleMode");
-  expect(showcase).toContain("inverted");
-  expect(showcase).toContain("setDir");
-  expect(showcase).not.toContain("snake-pad");
   expect(showcase).toContain("06 / Snake");
+  expect(showcase).toContain("Map explorer");
+  expect(showcase).toContain("08 / Map explorer");
+  expect(showcase).toContain("Compare");
+  expect(showcase).toContain("07 / Compare");
   expect(showcase).toContain("os-window");
   expect(showcase).toContain("os-window-title");
-  expect(showcase).toContain("04 / Gravity lab");
   expect(showcase).not.toContain("Easing lab");
   expect(showcase).not.toContain("Focus timer");
-  expect(page).toContain("Six small apps");
+  // Every gallery app is a standalone file in a sandboxed iframe.
+  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "map", "compare"]) {
+    expect(showcase).toContain(`/demos/${name}.html`);
+  }
+  expect(showcase).toContain('sandbox="allow-scripts allow-forms allow-popups"');
+  expect(showcase).toContain("demo-frame");
+  expect(page).toContain("Eight small apps");
+  expect(page).not.toContain("Seven small apps");
   expect(styles).toContain(".os-window-bar");
   expect(styles).toContain(".micro-app-card--physics");
   expect(styles).toContain(".micro-app-card--poll");
   expect(styles).toContain(".micro-app-card--snake");
-  expect(styles).toContain(".snake-canvas");
+  expect(styles).toContain(".micro-app-card--map");
+  expect(styles).toContain(".micro-app-card--compare");
   expect(styles).toContain(".micro-app-card--kanban");
+  expect(styles).toContain(".demo-frame");
+  expect(styles).toContain(".demo-frame--kanban");
+  expect(styles).toContain(".demo-frame--snake");
+  // Demo internals live in their own files now — never in global.css.
+  expect(styles).not.toContain(".micro-demo-card");
+  expect(styles).not.toContain(".kanban-list");
+  expect(styles).not.toContain(".sketch-canvas");
+  expect(styles).not.toContain(".gradient-preview");
+  expect(styles).not.toContain(".gravity-canvas");
+  expect(styles).not.toContain(".poll-track");
+  expect(styles).not.toContain(".snake-canvas");
+  expect(styles).not.toContain(".map-canvas");
   expect(styles).not.toContain(".motion-speed");
   expect(styles).not.toContain(".timer-face");
 });
@@ -81,6 +87,30 @@ test("every demo guard defines the tag it checked", async () => {
   const defines = [...showcase.matchAll(/define\(DEMO_TAGS\[(\d+)\]/g)].map((m) => m[1]);
   expect(guards.length).toBe(defines.length);
   expect(JSON.stringify(guards)).toBe(JSON.stringify(defines));
+});
+
+test("every gallery micro-app is a self-contained single file", async () => {
+  // Own markup, styles, and logic; Micro-UI runtime from the documented CDN;
+  // mounted standalone; nothing shared with the site shell.
+  const apps = [
+    ["kanban", ["kanban-list", "dropCard", "x-kanban"]],
+    ["sketchpad", ["sketch-canvas", "brushSize", "x-sketchpad"]],
+    ["gradient", ["gradient-copyrow", "navigator.clipboard", "x-gradient-mixer"]],
+    ["gravity", ["gravity-canvas", "stepWorld", "x-gravity-lab"]],
+    ["poll", ["poll-track", "castVote", "x-poll-board"]],
+    ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
+    ["map", ["map-canvas", "tile.openstreetmap.org", "x-map-explorer"]],
+    ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
+  ];
+  for (const [name, markers] of apps) {
+    const source = await read(`public/demos/${name}.html`);
+    expect(source).toContain("<style>");
+    for (const marker of markers) expect(source).toContain(marker);
+    expect(source).toContain("https://esm.sh/@opentf/micro-ui?min");
+    expect(source).toContain('mount(document.getElementById("app")');
+    expect(source).not.toContain("MicroUiShowcase");
+    expect(source).not.toContain("global.css");
+  }
 });
 
 test("the homepage links to dedicated docs and does not show the old source CTA", async () => {

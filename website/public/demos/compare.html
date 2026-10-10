@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Framework comparison — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside an iframe on the landing page. Nothing is shared with the
+         site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: "Manrope", system-ui, sans-serif;
+      }
+      button, input { font: inherit; }
+      .cmp-card { padding: 27px; }
+      .cmp-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .cmp-kicker { color: #f0abfc; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .cmp-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .cmp-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; white-space: nowrap; }
+      .cmp-form { display: flex; gap: 8px; margin-top: 18px; }
+      .cmp-form input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #3a424b; border-radius: 8px; outline: none; color: #f3f5f7; background: #252b33; font-size: 12px; }
+      .cmp-form input:focus { border-color: #f0abfc; box-shadow: 0 0 0 3px rgba(240,171,252,.14); }
+      .cmp-wrap { margin-top: 12px; max-height: 250px; overflow: auto; border: 1px solid #303740; border-radius: 10px; }
+      .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+      /* Sticky goes on thead: th-level sticking fails in some Chrome builds,
+         and collapsed borders disable sticking entirely (hence separate). */
+      .cmp-table thead { position: sticky; top: 0; z-index: 1; }
+      .cmp-table thead th { padding: 0; border-bottom: 1px solid #303740; background: #20262e; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+      .cmp-table thead th:first-child { border-top-left-radius: 10px; }
+      .cmp-table thead th:last-child { border-top-right-radius: 10px; }
+      .cmp-sort { display: flex; align-items: center; gap: 6px; width: 100%; padding: 9px 12px; border: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; text-align: left; }
+      .cmp-sort.num { justify-content: flex-end; text-align: right; }
+      .cmp-sort.mid { justify-content: center; }
+      .cmp-sort:hover { color: #f3f5f7; }
+      .cmp-sort.is-sorted { color: #f0abfc; }
+      .cmp-arrow { font-size: 9px; }
+      .cmp-table tbody td { padding: 9px 12px; border-bottom: 1px solid #262d36; }
+      .cmp-table tbody tr:last-child td { border-bottom: 0; }
+      .cmp-table tbody tr:hover td { background: rgba(240,171,252,.05); }
+      .cmp-table tbody tr.is-self td:first-child { color: #f0abfc; font-weight: 800; }
+      .cmp-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .cmp-table td.mid { text-align: center; }
+      .cmp-leader { color: #8af2b8; font-weight: 800; }
+      .cmp-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; }
+      .cmp-foot span { color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .cmp-foot button { padding: 6px 10px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .cmp-foot button:hover { border-color: #f0abfc; color: #f3f5f7; }
+      .cmp-empty { padding: 18px; text-align: center; color: #8e989f; font: 11px "DM Mono", ui-monospace, monospace; }
+      .cmp-caption { margin: 14px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      @media (max-width: 480px) {
+        .cmp-card { padding: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, onReady, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Framework comparison: a sortable, filterable data table. Sorting and
+      // filtering derive new row orders from plain state; rows are keyed by
+      // framework, so a re-sort moves the existing nodes instead of rebuilding
+      // them. update(el) re-renders the table; nothing else moves.
+      define("x-compare-table", (el) => {
+        // Illustrative figures (gzipped core, a rough 1k-row render timing,
+        // and whether basic use needs a build step) — close enough to compare
+        // shapes, not a benchmark.
+        const ROWS = [
+          { id: "micro-ui", name: "Micro-UI", kb: 7.1, build: false, ms: 1.1, self: true },
+          { id: "preact", name: "Preact", kb: 4.6, build: false, ms: 1.4 },
+          { id: "solid", name: "Solid", kb: 7.4, build: true, ms: 0.9 },
+          { id: "lit", name: "Lit", kb: 10.2, build: false, ms: 1.6 },
+          { id: "svelte", name: "Svelte", kb: 28.5, build: true, ms: 1.2 },
+          { id: "vue", name: "Vue", kb: 34.1, build: true, ms: 1.8 },
+          { id: "react", name: "React", kb: 45.3, build: true, ms: 2.4 },
+          { id: "angular", name: "Angular", kb: 62.8, build: true, ms: 2.9 },
+        ];
+        const COLS = [
+          { id: "name", label: "Framework", align: "left" },
+          { id: "kb", label: "KB gz", align: "num" },
+          { id: "build", label: "Build step", align: "mid" },
+          { id: "ms", label: "1k rows ms", align: "num" },
+        ];
+
+        let query = "";
+        let sortKey = "kb";
+        let sortDir = 1;
+
+        const sortBy = (key) => {
+          if (sortKey === key) sortDir = -sortDir;
+          else {
+            sortKey = key;
+            sortDir = 1;
+          }
+          update(el);
+        };
+        const reset = () => {
+          query = "";
+          sortKey = "kb";
+          sortDir = 1;
+          update(el);
+        };
+
+        onReady(() => console.log("x-compare-table ready", el));
+
+        return () => {
+          const q = query.trim().toLowerCase();
+          const filtered = q
+            ? ROWS.filter((r) => r.name.toLowerCase().includes(q))
+            : [...ROWS];
+          const rows = [...filtered].sort((a, b) => {
+            const av = a[sortKey];
+            const bv = b[sortKey];
+            const cmp =
+              typeof av === "string"
+                ? av.localeCompare(bv)
+                : typeof av === "boolean"
+                  ? Number(av) - Number(bv)
+                  : av - bv;
+            return sortDir * cmp;
+          });
+          const minKb = Math.min(...ROWS.map((r) => r.kb));
+          const avgKb = ROWS.reduce((n, r) => n + r.kb, 0) / ROWS.length;
+
+          return html`
+            <section class="cmp-card" aria-label="Framework comparison micro-app">
+              <div class="cmp-topline">
+                <div><span class="cmp-kicker">Sort + filter</span><h3>Compare</h3></div>
+                <span class="cmp-count">${rows.length} of ${ROWS.length} shown</span>
+              </div>
+              <form class="cmp-form" onsubmit=${(event) => event.preventDefault()}>
+                <input aria-label="Filter frameworks" placeholder="Filter frameworks..." value=${query}
+                  oninput=${(event) => { query = event.currentTarget.value; update(el); }} />
+              </form>
+              <div class="cmp-wrap">
+                <table class="cmp-table">
+                  <thead>
+                    <tr>
+                      ${COLS.map((c) => html`
+                        <th key=${c.id} aria-sort=${sortKey === c.id ? (sortDir === 1 ? "ascending" : "descending") : "none"}>
+                          <button type="button" class=${`cmp-sort ${c.align}${sortKey === c.id ? " is-sorted" : ""}`}
+                            onclick=${() => sortBy(c.id)}
+                            aria-label=${`Sort by ${c.label}`}>
+                            <span>${c.label}</span>
+                            <span class="cmp-arrow" aria-hidden="true">${sortKey === c.id ? (sortDir === 1 ? "▲" : "▼") : ""}</span>
+                          </button>
+                        </th>
+                      `)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.length
+                      ? rows.map((r) => html`
+                          <tr key=${r.id} class=${r.self ? "is-self" : ""}>
+                            <td>${r.name}</td>
+                            <td class=${`num${r.kb === minKb ? " cmp-leader" : ""}`}>${r.kb.toFixed(1)}</td>
+                            <td class="mid"><span role="img" aria-label=${r.build ? "Requires a build step" : "No build step needed"}>${r.build ? "✅" : "❌"}</span></td>
+                            <td class="num">${r.ms.toFixed(1)}</td>
+                          </tr>
+                        `)
+                      : html`<tr><td colspan="4"><div class="cmp-empty">No frameworks match.</div></td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+              <div class="cmp-foot">
+                <span>avg ${avgKb.toFixed(1)} KB · illustrative figures</span>
+                <button type="button" onclick=${reset}>Reset</button>
+              </div>
+              <p class="cmp-caption">Click a header to sort · rows are keyed, so sorts move nodes.</p>
+            </section>
+          `;
+        };
+      });
+
+      mount(document.getElementById("app"), "x-compare-table");
+    </script>
+  </body>
+</html>

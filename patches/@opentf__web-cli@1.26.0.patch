@@ -1,0 +1,12 @@
+diff --git a/src/shared.js b/src/shared.js
+index 03b82e31235579d7c6fa9001b8831513530b72ff..e0f79655a0f378fc404cade15d446dbf8d9ec8dc 100644
+--- a/src/shared.js
++++ b/src/shared.js
+@@ -17,6 +17,7 @@ export const EXTENSIONS = [".jsx", ".tsx", ".js", ".ts", ".mdx", ".md"];
+ 
+ export const MIME = {
+   css: "text/css",
++  html: "text/html",
+   js: "text/javascript",
+   json: "application/json",
+   svg: "image/svg+xml",

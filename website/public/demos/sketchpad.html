@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sketchpad — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside a sandboxed iframe on the landing page. Nothing is shared with
+         the site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: system-ui, sans-serif;
+      }
+      button { font: inherit; }
+      .micro-demo-card { padding: 27px; color: #f3f5f7; background: #1d2229; }
+      .micro-demo-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .micro-demo-kicker { color: #ff9672; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .micro-demo-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .micro-demo-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .micro-demo-caption { margin: 16px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .sketch-canvas { display: block; width: 100%; height: 142px; margin: 20px 0 12px; border: 1px solid #2e7182; border-radius: 9px; background: #082c38; cursor: crosshair; touch-action: none; }
+      .sketch-tools { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+      .sketch-palette, .brush-sizes { display: flex; align-items: center; gap: 5px; }
+      .sketch-palette span, .brush-sizes span { margin-right: 3px; color: #9bd5e2; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; }
+      .sketch-palette button { width: 19px; height: 19px; padding: 0; border: 2px solid #3e8391; border-radius: 50%; background: var(--swatch); cursor: pointer; }
+      .sketch-palette button.is-active { border-color: #fff; box-shadow: 0 0 0 2px #75e2f2; }
+      .brush-sizes { grid-column: 1 / -1; }
+      .brush-sizes button, .sketch-tools > button { padding: 6px 8px; border: 1px solid #3e8391; border-radius: 6px; color: #b6e9f1; background: #104653; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .brush-sizes button.is-active, .brush-sizes button:hover, .sketch-tools > button:hover { border-color: #75e2f2; color: #06212a; background: #75e2f2; }
+      .brush-sizes button.is-active { font-weight: 800; }
+      @media (max-width: 480px) {
+        .micro-demo-card { padding: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, onReady, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      define("x-sketchpad", (el) => {
+        let strokes = 0;
+        let color = "#ff9672";
+        let brushSize = 4;
+        const palette = ["#ff9672", "#75e2f2", "#8af2b8", "#c9bcff", "#fff2a8"];
+
+        onReady(() => {
+          const canvas = el.querySelector("canvas");
+          const context = canvas.getContext("2d");
+          let drawing = false;
+
+          const point = (event) => {
+            const bounds = canvas.getBoundingClientRect();
+            return {
+              x: (event.clientX - bounds.left) * (canvas.width / bounds.width),
+              y: (event.clientY - bounds.top) * (canvas.height / bounds.height),
+            };
+          };
+          const start = (event) => {
+            drawing = true;
+            try {
+              canvas.setPointerCapture?.(event.pointerId);
+            } catch {
+              /* keep going without capture */
+            }
+            const { x, y } = point(event);
+            context.beginPath();
+            context.moveTo(x, y);
+          };
+          const draw = (event) => {
+            if (!drawing) return;
+            const { x, y } = point(event);
+            context.lineTo(x, y);
+            context.strokeStyle = color;
+            context.lineWidth = brushSize;
+            context.lineCap = "round";
+            context.stroke();
+          };
+          const end = () => {
+            if (!drawing) return;
+            drawing = false;
+            strokes += 1;
+            update(el);
+          };
+
+          canvas.addEventListener("pointerdown", start);
+          canvas.addEventListener("pointermove", draw);
+          canvas.addEventListener("pointerup", end);
+          canvas.addEventListener("pointercancel", end);
+          return () => {
+            canvas.removeEventListener("pointerdown", start);
+            canvas.removeEventListener("pointermove", draw);
+            canvas.removeEventListener("pointerup", end);
+            canvas.removeEventListener("pointercancel", end);
+          };
+        });
+
+        const clear = () => {
+          const canvas = el.querySelector("canvas");
+          canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+          strokes = 0;
+          update(el);
+        };
+
+        return () => html`
+          <section class="micro-demo-card canvas-demo" aria-label="Canvas sketchpad micro-app">
+            <div class="micro-demo-topline">
+              <div><span class="micro-demo-kicker">Canvas + lifecycle</span><h3>Sketchpad</h3></div>
+              <span class="micro-demo-count">${strokes} strokes</span>
+            </div>
+            <canvas class="sketch-canvas" width="500" height="180" aria-label="Draw on the canvas"></canvas>
+            <div class="sketch-tools">
+              <div class="sketch-palette" role="group" aria-label="Ink color">
+                <span>Ink</span>
+                ${palette.map((ink) => html`<button type="button" class=${color === ink ? "is-active" : ""} style=${`--swatch:${ink}`} aria-label=${`Use ${ink} ink`} aria-pressed=${color === ink} onclick=${() => { color = ink; update(el); }} />`)}
+              </div>
+              <div class="brush-sizes" role="group" aria-label="Brush size">
+                <span>Brush</span>
+                ${[2, 5, 10].map((size) => html`<button type="button" class=${brushSize === size ? "is-active" : ""} aria-label=${`Use ${size}px brush`} aria-pressed=${brushSize === size} onclick=${() => { brushSize = size; update(el); }}>${size}</button>`)}
+              </div>
+              <button type="button" onclick=${clear}>Clear</button>
+            </div>
+            <p class="micro-demo-caption">Pick an ink, change the brush, and draw directly on the native canvas.</p>
+          </section>
+        `;
+      });
+
+      mount(document.getElementById("app"), "x-sketchpad");
+    </script>
+  </body>
+</html>

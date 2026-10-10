@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poll board — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside a sandboxed iframe on the landing page. Nothing is shared with
+         the site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #f3f5f7;
+        background: #1d2229;
+        font-family: system-ui, sans-serif;
+      }
+      button, input { font: inherit; }
+      .micro-demo-card { padding: 27px; color: #f3f5f7; background: #1d2229; }
+      .micro-demo-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .micro-demo-kicker { color: #ff9672; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .micro-demo-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
+      .micro-demo-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .micro-demo-form { display: flex; gap: 8px; margin-top: 24px; }
+      .micro-demo-form input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #3a424b; border-radius: 8px; outline: none; color: #f3f5f7; background: #252b33; font-size: 12px; }
+      .micro-demo-form input:focus { border-color: #ff7950; box-shadow: 0 0 0 3px rgba(255,107,53,.14); }
+      .micro-demo-form button { padding: 0 13px; border: 0; border-radius: 8px; color: #24140e; background: #ff9672; font-size: 11px; font-weight: 800; cursor: pointer; }
+      .micro-demo-caption { margin: 16px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .poll-question { margin: 18px 0 4px; font-size: 15px; letter-spacing: -.02em; }
+      .poll-list { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+      .poll-row { display: flex; align-items: center; gap: 9px; font-size: 12px; }
+      .poll-rank { display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 auto; border-radius: 6px; color: #1d2229; background: #8d7bff; font: 10px "DM Mono", ui-monospace, monospace; font-weight: 800; }
+      .poll-label { min-width: 0; flex: 1; overflow: hidden; color: #e4e8eb; text-overflow: ellipsis; white-space: nowrap; }
+      .poll-pct { color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
+      .poll-row button { padding: 5px 9px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .poll-row button:hover { border-color: #8d7bff; color: #fff; background: #2a313a; }
+      .poll-track { height: 7px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: #2a313a; }
+      .poll-fill { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #8d7bff, #c9bcff); transition: width .4s ease; }
+      .poll-demo .micro-demo-kicker { color: #8d7bff; }
+      @media (max-width: 480px) {
+        .micro-demo-card { padding: 19px; }
+        .micro-demo-form { flex-direction: column; }
+        .micro-demo-form button { min-height: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Poll board: votes, derived bars, live ranks.
+      // Every vote re-sorts the options, so the keyed rows visibly move while
+      // keeping their nodes; the bars and percentages derive from the total.
+      define("x-poll-board", (el) => {
+        let draft = "";
+        let nextId = 5;
+        let options = [
+          { id: 1, label: "Realtime canvas", votes: 12 },
+          { id: 2, label: "Form toolkit", votes: 8 },
+          { id: 3, label: "DevTools panel", votes: 5 },
+          { id: 4, label: "Docs search", votes: 3 },
+        ];
+
+        const total = () => options.reduce((n, o) => n + o.votes, 0);
+        const ranked = () => [...options].sort((a, b) => b.votes - a.votes);
+
+        const castVote = (id) => {
+          options = options.map((o) => (o.id === id ? { ...o, votes: o.votes + 1 } : o));
+          update(el);
+        };
+        const addOption = () => {
+          const label = draft.trim();
+          if (!label || options.length >= 6) return;
+          options = [...options, { id: nextId++, label, votes: 0 }];
+          draft = "";
+          update(el);
+        };
+
+        return () => {
+          const votes = total();
+          return html`
+            <section class="micro-demo-card poll-demo" aria-label="Poll board micro-app">
+              <div class="micro-demo-topline">
+                <div><span class="micro-demo-kicker">Votes + derived bars</span><h3>Poll board</h3></div>
+                <span class="micro-demo-count">${votes} votes</span>
+              </div>
+              <p class="poll-question">What should we build next?</p>
+              <ul class="poll-list">
+                ${ranked().map((o, rank) => {
+                  const pct = votes ? Math.round((o.votes / votes) * 100) : 0;
+                  return html`
+                    <li key=${o.id}>
+                      <div class="poll-row">
+                        <span class="poll-rank" aria-hidden="true">${rank + 1}</span>
+                        <span class="poll-label">${o.label}</span>
+                        <span class="poll-pct">${pct}%</span>
+                        <button type="button" aria-label=${`Vote for ${o.label}`} onclick=${() => castVote(o.id)}>+1</button>
+                      </div>
+                      <div class="poll-track" role="img" aria-label=${`${o.label}: ${o.votes} votes, ${pct} percent`}>
+                        <span class="poll-fill" style=${`width:${pct}%`} />
+                      </div>
+                    </li>
+                  `;
+                })}
+              </ul>
+              <form class="micro-demo-form" onsubmit=${(event) => { event.preventDefault(); addOption(); }}>
+                <input aria-label="New poll option" placeholder="Add an option..." value=${draft} oninput=${(event) => { draft = event.currentTarget.value; }} />
+                <button type="submit">Add</button>
+              </form>
+              <p class="micro-demo-caption">Tap +1 — bars, percentages, and ranks update live.</p>
+            </section>
+          `;
+        };
+      });
+
+      mount(document.getElementById("app"), "x-poll-board");
+    </script>
+  </body>
+</html>
