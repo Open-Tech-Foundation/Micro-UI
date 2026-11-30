@@ -306,7 +306,7 @@ async function main() {
           return {
             ready: true,
             feedback,
-            count: document.querySelector(".quiz-count")?.textContent.trim(),
+            count: document.querySelector(".quiz-ring-inner strong")?.textContent.trim(),
             stacked: top && !top.contains(document.querySelector(".quiz-prompt")),
           };
         })()`,
@@ -314,13 +314,13 @@ async function main() {
         returnByValue: true,
       });
       quiz = result.result.value;
-      if (quiz?.ready && quiz.stacked && quiz.feedback.toLowerCase().includes("answer") && quiz.count?.includes("2 / 5")) break;
+      if (quiz?.ready && quiz.stacked && quiz.feedback.toLowerCase().includes("answer") && quiz.count?.includes("2/5")) break;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert(quiz?.ready === true, "the quiz demo did not render its options");
     assert(quiz.stacked === true, "the quiz header wrapped the question and options");
     assert(quiz.feedback.toLowerCase().includes("answer"), `quiz feedback was ${quiz.feedback}`);
-    assert(quiz.count?.includes("2 / 5"), `quiz progress was ${quiz.count}`);
+    assert(quiz.count?.includes("2/5"), `quiz progress was ${quiz.count}`);
     // Weather uses preset data, so the e2e can switch cities and units without
     // depending on a live forecast API.
     await connection.send("Page.navigate", {

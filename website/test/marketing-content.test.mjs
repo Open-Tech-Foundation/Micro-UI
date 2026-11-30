@@ -14,7 +14,7 @@ const apps = [
   ["poll", ["poll-track", "castVote", "x-poll-board"]],
   ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
   ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
-  ["quiz", ["quiz-progress", "choose", "quiz-results", "x-quiz-app"]],
+  ["quiz", ["quiz-ring", "quiz-side", "quiz-results", "x-quiz-app"]],
 ];
 
 test("the marketing homepage presents Micro-UI and the live app", async () => {
@@ -143,6 +143,9 @@ test("the Quiz micro-app covers questions, feedback and results", async () => {
   expect(quiz).toContain("quiz-feedback");
   expect(quiz).toContain("quiz-results");
   expect(quiz).toContain("quiz-score");
+  expect(quiz).toContain("quiz-ring");
+  expect(quiz).toContain("conic-gradient");
+  expect(quiz).not.toContain("quiz-progress");
   expect(quiz).toContain("Try again");
   expect(quiz).toContain("Keyed options · conditional views · derived score.");
   expect(quiz).toContain("#5b6b80");
