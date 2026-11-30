@@ -11,46 +11,47 @@
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
-        color: #f3f5f7;
-        background: #1d2229;
+        color: #1f2430;
+        background: #fffafc;
         font-family: "Manrope", system-ui, sans-serif;
       }
       button, input { font: inherit; }
       .cmp-card { padding: 27px; }
       .cmp-topline { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
-      .cmp-kicker { color: #f0abfc; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-      .cmp-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; }
-      .cmp-count { padding-top: 4px; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; white-space: nowrap; }
+      .cmp-kicker { color: #a21caf; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .cmp-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; color: #111827; }
+      .cmp-count { padding-top: 4px; color: #6b7280; font: 10px "DM Mono", ui-monospace, monospace; white-space: nowrap; }
       .cmp-form { display: flex; gap: 8px; margin-top: 18px; }
-      .cmp-form input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #3a424b; border-radius: 8px; outline: none; color: #f3f5f7; background: #252b33; font-size: 12px; }
-      .cmp-form input:focus { border-color: #f0abfc; box-shadow: 0 0 0 3px rgba(240,171,252,.14); }
-      .cmp-wrap { margin-top: 12px; max-height: 250px; overflow: auto; border: 1px solid #303740; border-radius: 10px; }
+      .cmp-form input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #ded7e4; border-radius: 8px; outline: none; color: #1f2430; background: #ffffff; font-size: 12px; }
+      .cmp-form input::placeholder { color: #9ca3af; }
+      .cmp-form input:focus { border-color: #a21caf; box-shadow: 0 0 0 3px rgba(162,28,175,.12); }
+      .cmp-wrap { margin-top: 12px; max-height: 250px; overflow: auto; border: 1px solid #e7e0ea; border-radius: 10px; }
       .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
       /* Sticky goes on thead: th-level sticking fails in some Chrome builds,
          and collapsed borders disable sticking entirely (hence separate). */
       .cmp-table thead { position: sticky; top: 0; z-index: 1; }
-      .cmp-table thead th { padding: 0; border-bottom: 1px solid #303740; background: #20262e; color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+      .cmp-table thead th { padding: 0; border-bottom: 1px solid #e7e0ea; background: #f7f1f9; color: #6b7280; font: 10px "DM Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
       .cmp-table thead th:first-child { border-top-left-radius: 10px; }
       .cmp-table thead th:last-child { border-top-right-radius: 10px; }
       .cmp-sort { display: flex; align-items: center; gap: 6px; width: 100%; padding: 9px 12px; border: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; text-align: left; }
       .cmp-sort.num { justify-content: flex-end; text-align: right; }
       .cmp-sort.mid { justify-content: center; }
-      .cmp-sort:hover { color: #f3f5f7; }
-      .cmp-sort.is-sorted { color: #f0abfc; }
+      .cmp-sort:hover { color: #111827; }
+      .cmp-sort.is-sorted { color: #a21caf; }
       .cmp-arrow { font-size: 9px; }
-      .cmp-table tbody td { padding: 9px 12px; border-bottom: 1px solid #262d36; }
+      .cmp-table tbody td { padding: 9px 12px; border-bottom: 1px solid #efeaf2; }
       .cmp-table tbody tr:last-child td { border-bottom: 0; }
-      .cmp-table tbody tr:hover td { background: rgba(240,171,252,.05); }
-      .cmp-table tbody tr.is-self td:first-child { color: #f0abfc; font-weight: 800; }
+      .cmp-table tbody tr:hover td { background: rgba(168,85,247,.06); }
+      .cmp-table tbody tr.is-self td:first-child { color: #a21caf; font-weight: 800; }
       .cmp-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
       .cmp-table td.mid { text-align: center; }
-      .cmp-leader { color: #8af2b8; font-weight: 800; }
+      .cmp-leader { color: #047857; font-weight: 800; }
       .cmp-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; }
-      .cmp-foot span { color: #9aa4ae; font: 10px "DM Mono", ui-monospace, monospace; }
-      .cmp-foot button { padding: 6px 10px; border: 1px solid #3a424b; border-radius: 6px; color: #d9dee2; background: #252b33; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
-      .cmp-foot button:hover { border-color: #f0abfc; color: #f3f5f7; }
-      .cmp-empty { padding: 18px; text-align: center; color: #8e989f; font: 11px "DM Mono", ui-monospace, monospace; }
-      .cmp-caption { margin: 14px 0 0; color: #8e989f; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      .cmp-foot span { color: #6b7280; font: 10px "DM Mono", ui-monospace, monospace; }
+      .cmp-foot button { padding: 6px 10px; border: 1px solid #ded7e4; border-radius: 6px; color: #374151; background: #ffffff; font: 10px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .cmp-foot button:hover { border-color: #a21caf; color: #111827; }
+      .cmp-empty { padding: 18px; text-align: center; color: #6b7280; font: 11px "DM Mono", ui-monospace, monospace; }
+      .cmp-caption { margin: 14px 0 0; color: #6b7280; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
       @media (max-width: 480px) {
         .cmp-card { padding: 19px; }
       }

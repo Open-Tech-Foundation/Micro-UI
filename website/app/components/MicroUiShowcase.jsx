@@ -168,19 +168,6 @@ export default function MicroAppsGallery() {
         </AppWindow>
         <div className="micro-app-caption"><strong>07 / Compare</strong><span>Sortable · filter · keyed rows</span></div>
       </article>
-      <article className="micro-app-card micro-app-card--wide micro-app-card--map">
-        <AppWindow title="Map explorer">
-          <iframe
-            className="demo-frame demo-frame--map"
-            src="/demos/map.html"
-            title="Map explorer micro-app"
-            loading="lazy"
-            sandbox="allow-scripts allow-forms allow-popups"
-            allow="clipboard-write"
-          />
-        </AppWindow>
-        <div className="micro-app-caption"><strong>08 / Map explorer</strong><span>OSM tiles · markers · pins</span></div>
-      </article>
     </div>
   );
 }

@@ -13,7 +13,6 @@ const apps = [
   ["gravity", ["gravity-canvas", "stepWorld", "x-gravity-lab"]],
   ["poll", ["poll-track", "castVote", "x-poll-board"]],
   ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
-  ["map", ["map-canvas", "tile.openstreetmap.org", "basemaps.cartocdn", "tile.opentopomap", "extraCredit", "x-map-explorer"]],
   ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
 ];
 
@@ -52,8 +51,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).toContain("05 / Poll board");
   expect(showcase).toContain("Snake");
   expect(showcase).toContain("06 / Snake");
-  expect(showcase).toContain("Map explorer");
-  expect(showcase).toContain("08 / Map explorer");
+  expect(showcase).not.toContain("Map explorer");
+  expect(showcase).not.toContain("/demos/map.html");
   expect(showcase).toContain("Compare");
   expect(showcase).toContain("07 / Compare");
   expect(showcase).toContain("os-window");
@@ -61,18 +60,17 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).not.toContain("Easing lab");
   expect(showcase).not.toContain("Focus timer");
   // Every gallery app is a standalone file in a sandboxed iframe.
-  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "map", "compare"]) {
+  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "compare"]) {
     expect(showcase).toContain(`/demos/${name}.html`);
   }
   expect(showcase).toContain('sandbox="allow-scripts allow-forms allow-popups"');
   expect(showcase).toContain("demo-frame");
-  expect(page).toContain("Eight small apps");
-  expect(page).not.toContain("Seven small apps");
+  expect(page).toContain("Seven small apps");
+  expect(page).not.toContain("Eight small apps");
   expect(styles).toContain(".os-window-bar");
   expect(styles).toContain(".micro-app-card--physics");
   expect(styles).toContain(".micro-app-card--poll");
   expect(styles).toContain(".micro-app-card--snake");
-  expect(styles).toContain(".micro-app-card--map");
   expect(styles).toContain(".micro-app-card--compare");
   expect(styles).toContain(".micro-app-card--kanban");
   expect(styles).toContain(".demo-frame");
@@ -87,6 +85,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(styles).not.toContain(".poll-track");
   expect(styles).not.toContain(".snake-canvas");
   expect(styles).not.toContain(".map-canvas");
+  expect(styles).not.toContain(".micro-app-card--map");
+  expect(styles).not.toContain(".demo-frame--map");
   expect(styles).not.toContain(".motion-speed");
   expect(styles).not.toContain(".timer-face");
 });
@@ -99,6 +99,14 @@ test("every demo guard defines the tag it checked", async () => {
   const defines = [...showcase.matchAll(/define\(DEMO_TAGS\[(\d+)\]/g)].map((m) => m[1]);
   expect(guards.length).toBe(defines.length);
   expect(JSON.stringify(guards)).toBe(JSON.stringify(defines));
+});
+
+test("the Compare micro-app uses a light palette", async () => {
+  const compare = await read("public/demos/compare.html");
+  expect(compare).toContain("background: #fffafc");
+  expect(compare).toContain("color: #1f2430");
+  expect(compare).toContain("background: #f7f1f9");
+  expect(compare).not.toContain("background: #1d2229");
 });
 
 test("every gallery micro-app is a self-contained single file", async () => {

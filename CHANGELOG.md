@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyed-list coverage now pins numeric/string and boolean/string key coercion collisions, including reorder, removal, clear, re-add, and mixed unkeyed rows without stale-node leaks.
 
 ### Changed
+- Changed the Compare gallery micro-app to a light palette (white/pale-lilac surfaces, dark text, purple accents and a green leader marker) so "Sort + filter / Compare" reads as a light-mode product inside the gallery; its sort, filter and sticky-header behaviour is unchanged.
 - Matched the site footer to the shared OTF org-site chrome used by esrun.opentechf.org: extracted `SiteFooter.jsx` and `BuiltWithBadge.jsx`, with the foundation logo and MIT license on the left, a centered "Organization policies ↗" link, a white "Built with AFW" pill linking to afw.opentechf.org, and a "No trackers, no analytics." bottomline. The root layout now uses the docs shell classes so the footer stays pinned to the bottom; content checks pin the new footer contract.
 - Migrated the public site from OTF Web (`@opentf/web`, `otfw`) to AFW (`@opentf/afw` 0.41.0, `@opentf/afw-docs` 0.40.0) on the esdev + ES-Runtime workflow: `otfw.config.js` became `afw.config.js`, the app is prerendered through `app/_config.js`, `entry.js`, `esdev.json` and `ssg.js`, and `Navbar`, `DocsLayout`, `Tabs` and `CodeBlock` now come from `@opentf/afw-docs`. The homepage, all eight standalone sandboxed gallery apps, the MDX docs tree, styling and metadata are preserved; the footer badge now credits esdev on ES-Runtime. `website/` is a standalone pnpm project with its own lockfile (as in the AFW repo), because esdev loads its plugins from inside the project root; `tsr website` is now `esdev start` and `tsr website:build` is `esdev build`. Source checks pin the new toolchain and the browser check covers both the pinned AFW sidebar and the hydrated installation tabs.
 - Updated `demo/esdev.json` to esdev's current `build.targets` shape so `tsr check` runs cleanly alongside the AFW migration.
@@ -45,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The website showcase now loads Micro-UI from its documented esm.sh CDN entry so hosted builds do not depend on the monorepo's local package path.
 - The installation guide now uses the official OTF Web `Tabs` and `CodeBlock` components for package-manager commands with copy buttons.
 - Added links to the public Micro-UI site and documentation in the main README.
+
+### Removed
+- Removed the Map explorer gallery app (`website/public/demos/map.html`) and its card, styles and content-test entries: its OpenStreetMap tiles were not loading, so the eighth slot is gone and the landing gallery now shows seven micro-apps again.
 
 ### Fixed
 - The `otfw dev`/`otfw serve` static servers now serve `.html` as `text/html`. Their shared MIME table had no `html` entry, so `public/demos/map.html` came back as `application/octet-stream` and browsers downloaded the gallery iframe instead of rendering it. Fixed via a one-line `pnpm patch` on `@opentf/web-cli@1.26.0` (`patches/@opentf__web-cli@1.26.0.patch`, wired through `patchedDependencies` in `pnpm-workspace.yaml`) until upstream carries the entry itself. Production deploys were never affected — Cloudflare maps `.html` correctly.
