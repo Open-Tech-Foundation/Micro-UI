@@ -136,11 +136,26 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 .feature-card { min-height: 245px; padding: 27px; border: 1px solid #dfe1dc; border-radius: 13px; background: rgba(255,255,255,.5); }
 .feature-card h3 { max-width: 230px; margin: 60px 0 13px; font-size: 20px; line-height: 1.12; letter-spacing: -.04em; }
 .feature-card p { max-width: 270px; margin-bottom: 0; }
-.site-footer { margin-top: 32px; color: #fff; background: #111; }
-.site-footer-inner { width: min(90rem, calc(100% - 48px)); min-height: 82px; margin: 0 auto; padding: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; font: 11px var(--mono); }
-.site-footer-org, .site-footer-org-link, .site-footer-badge, .site-footer-badge-copy { display: flex; align-items: center; }
-.site-footer-org { gap: 7px; }.site-footer-org-link { gap: 8px; color: #fff; }.site-footer-org-link img { width: 24px; height: 24px; border-radius: 6px; }.site-footer-license { color: #9ca3af; }
-.site-footer-badge { gap: 8px; color: #fff; }.site-footer-badge-mark { flex: 0 0 auto; width: 22px; height: 22px; }.site-footer-badge-copy { align-items: start; flex-direction: column; gap: 1px; }.site-footer-badge-muted { color: #9ca3af; font-size: 9px; }.site-footer-badge-brand { font-size: 12px; font-weight: 700; letter-spacing: -.04em; }.site-footer-badge-brand span { color: #ff851b; }.site-footer a:hover { opacity: .8; }
+/* Shared OTF org-site footer, matching esrun.opentechf.org. */
+.site-footer { margin-top: 0; color: #a1a1aa; background: #09090b; border-top: 1px solid #27272a; }
+.site-footer-inner { position: relative; min-height: 82px; }
+.site-footer-org { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.site-footer-org-link { display: inline-flex; align-items: center; gap: .55rem; color: #e4e4e7; text-decoration: none; transition: color .2s ease; }
+.site-footer-org-link:hover { color: #f4f4f5; }
+.site-footer-org-link:focus-visible, .site-footer-policy-link:focus-visible, .site-footer-badge:focus-visible { outline: 2px solid var(--afw-accent, #ff851b); outline-offset: 3px; border-radius: .375rem; }
+.site-footer-org-logo { display: block; width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+.site-footer-license { color: #a1a1aa; }
+.site-footer-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .2rem; white-space: nowrap; }
+.site-footer-policy-link { color: #d4d4d8; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; transition: color .2s ease; }
+.site-footer-policy-link:hover { color: #fff; }
+.site-footer-bottomline { padding: 0 24px 12px; color: #a1a1aa; font-size: .75rem; line-height: 1.25rem; text-align: right; }
+.site-footer-badge { display: inline-flex; align-items: center; gap: .65rem; flex-shrink: 0; padding: .45rem .95rem .45rem .55rem; border: 1px solid #e4e4e7; border-radius: 9999px; background: #fff; color: #000; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.site-footer-badge:hover { border-color: #d4d4d8; box-shadow: 0 2px 8px rgba(0,0,0,.1); transform: translateY(-1px); }
+.site-footer-badge-mark { display: block; flex-shrink: 0; }
+.site-footer-badge-copy { display: flex; flex-direction: column; gap: .05rem; line-height: 1.1; }
+.site-footer-badge-muted { color: #52525b; font-size: .5625rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.site-footer-badge-brand { color: #000; font-size: .9375rem; font-weight: 700; letter-spacing: -.02em; }
+.site-footer-badge-accent { color: var(--afw-accent, #ff851b); }
 
 @media (max-width: 800px) {
   .site-nav { display: none; }
@@ -161,7 +176,9 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
   h1 { font-size: 45px; }.hero-art { transform: scale(.78); transform-origin: center; margin: -25px 0; }
   .section { padding-top: 85px; padding-bottom: 85px; }.section-heading { display: block; }.section-heading p { margin-top: 20px; }
 
-  .site-footer-inner { width: min(100% - 32px, 1180px); align-items: start; flex-direction: column; }
+  .site-footer-inner { align-items: flex-start; flex-direction: column; }
+  .site-footer-center { position: static; transform: none; align-items: flex-start; margin-top: 12px; }
+  .site-footer-bottomline { text-align: left; }
 }
 
 /* Live micro-app gallery */

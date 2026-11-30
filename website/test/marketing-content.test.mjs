@@ -159,12 +159,33 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   expect(index).toContain('src="./entry.js"');
   expect(config).not.toContain('label: "Live Apps"');
   expect(config).not.toContain('logo: "/favicon.svg"');
-  expect(layout).toContain('src="/otf-logo.svg"');
-  expect(layout).toContain("© Open Tech Foundation");
-  expect(layout).toContain("Built with");
-  expect(layout).toContain("site-footer-badge-mark");
+  expect(layout).toContain("<SiteFooter />");
+  expect(layout).toContain("afwd-shell");
   expect(layout).not.toContain("Last updated on September 9, 2026");
   expect(config).toContain('from "@opentf/afw-docs/config"');
+});
+
+test("the footer matches the shared OTF org-site chrome", async () => {
+  const footer = await read("app/components/SiteFooter.jsx");
+  const badge = await read("app/components/BuiltWithBadge.jsx");
+  const styles = await read("app/global.css");
+
+  expect(footer).toContain('className="afwd-footer site-footer"');
+  expect(footer).toContain('src="/otf-logo.svg"');
+  expect(footer).toContain("© Open Tech Foundation");
+  expect(footer).toContain("· MIT");
+  expect(footer).toContain('const OTF_POLICIES = `${OTF_ORG}/policies`');
+  expect(footer).toContain("href={OTF_POLICIES}");
+  expect(footer).toContain("Organization policies ↗");
+  expect(footer).toContain("No trackers, no analytics.");
+  expect(footer).toContain("<BuiltWithBadge />");
+  expect(badge).toContain('const AFW_SITE = "https://afw.opentechf.org"');
+  expect(badge).toContain('aria-label="Built with AFW"');
+  expect(badge).toContain("site-footer-badge-mark");
+  expect(styles).toContain(".site-footer-center");
+  expect(styles).toContain(".site-footer-policy-link");
+  expect(styles).toContain(".site-footer-bottomline");
+  expect(styles).toContain(".site-footer-badge-accent");
 });
 
 test("the standalone website uses the AFW toolchain", async () => {
