@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather app — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside an iframe on the landing page. Nothing is shared with the
+         site shell — no site stylesheet, no framework, no weather API. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #0f2742;
+        background: #dceeff;
+        font-family: "Manrope", system-ui, sans-serif;
+      }
+      button { font: inherit; }
+      .weather-card { padding: 22px; background: linear-gradient(160deg, #e8f5ff, #f8fbff 60%, #e9f2ff); }
+      .weather-card.code-sunny { background: linear-gradient(160deg, #fff3d6, #fffdf6 60%, #e9f4ff); }
+      .weather-card.code-rain { background: linear-gradient(160deg, #dfe9f5, #f5f9ff 60%, #e6f0fb); }
+      .weather-card.code-storm { background: linear-gradient(160deg, #e2e3f5, #f6f6ff 60%, #e9eefb); }
+      .weather-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+      .weather-kicker { color: #2563eb; font: 500 9px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .weather-card h3 { margin: 4px 0 0; font-size: 23px; letter-spacing: -.05em; }
+      .weather-unit { padding: 6px 11px; border: 1px solid #cbd9ea; border-radius: 999px; color: #1d4ed8; background: rgba(255,255,255,.85); font: 700 11px "DM Mono", ui-monospace, monospace; cursor: pointer; }
+      .weather-unit:hover { border-color: #60a5fa; background: #fff; }
+      .weather-unit:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+      .weather-cities { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .weather-city { padding: 6px 10px; border: 1px solid #cbd9ea; border-radius: 999px; color: #33506f; background: rgba(255,255,255,.7); font-size: 10px; font-weight: 700; cursor: pointer; }
+      .weather-city:hover { border-color: #60a5fa; }
+      .weather-city.is-active { border-color: #2563eb; color: #fff; background: #2563eb; }
+      .weather-now { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.9); border-radius: 14px; background: rgba(255,255,255,.72); box-shadow: 0 8px 24px rgba(37,99,235,.08); }
+      .weather-now-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .weather-icon { font-size: 40px; line-height: 1; }
+      .weather-place { font-size: 12px; font-weight: 700; }
+      .weather-temp { font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.06em; }
+      .weather-condition { color: #5b7190; font: 10px "DM Mono", ui-monospace, monospace; }
+      .weather-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 12px; text-align: center; }
+      .weather-stats span { display: flex; flex-direction: column; gap: 3px; }
+      .weather-stats small { color: #7b8fa8; font: 9px "DM Mono", ui-monospace, monospace; text-transform: uppercase; }
+      .weather-stats strong { font-size: 13px; }
+      .weather-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+      .weather-hour { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 1px solid rgba(203,217,234,.8); border-radius: 9px; background: rgba(255,255,255,.62); font: 9px "DM Mono", ui-monospace, monospace; color: #5b7190; }
+      .weather-hour strong { color: #12365e; font-size: 12px; font-family: "Manrope", system-ui, sans-serif; }
+      .weather-days { margin-top: 11px; }
+      .weather-day { display: grid; grid-template-columns: 1fr 24px auto; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(148,174,205,.35); font-size: 11px; }
+      .weather-day:last-child { border-bottom: 0; }
+      .weather-day-icon { text-align: center; }
+      .weather-range { display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
+      .weather-range b { color: #12365e; }
+      .weather-range i { color: #8aa0b8; font-style: normal; }
+      .weather-caption { margin: 12px 0 0; color: #7890aa; font: 9px/1.5 "DM Mono", ui-monospace, monospace; }
+      @media (max-width: 480px) {
+        .weather-card { padding: 17px; }
+        .weather-now { flex-direction: column; align-items: flex-start; }
+        .weather-stats { width: 100%; justify-content: space-between; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Weather app: preset city data (no external API), derived temperature
+      // units and keyed forecast rows. Switching a city or unit re-renders
+      // only this component through update(el).
+      define("x-weather-app", (el) => {
+        const CITIES = [
+          {
+            id: "lisbon", name: "Lisbon", temp: 26, feels: 27, condition: "Sunny", icon: "☀️", code: "sunny", humidity: 48, wind: 9, uv: 7,
+            hours: [
+              { time: "Now", temp: 26, icon: "☀️" },
+              { time: "3 PM", temp: 28, icon: "☀️" },
+              { time: "6 PM", temp: 24, icon: "🌤️" },
+              { time: "9 PM", temp: 20, icon: "🌙" },
+            ],
+            days: [
+              { label: "Today", high: 28, low: 17, icon: "☀️" },
+              { label: "Tue", high: 27, low: 16, icon: "☀️" },
+              { label: "Wed", high: 25, low: 16, icon: "🌤️" },
+              { label: "Thu", high: 24, low: 15, icon: "⛅" },
+              { label: "Fri", high: 26, low: 17, icon: "☀️" },
+            ],
+          },
+          {
+            id: "oslo", name: "Oslo", temp: 9, feels: 7, condition: "Partly cloudy", icon: "⛅", code: "cloudy", humidity: 66, wind: 14, uv: 2,
+            hours: [
+              { time: "Now", temp: 9, icon: "⛅" },
+              { time: "3 PM", temp: 11, icon: "🌤️" },
+              { time: "6 PM", temp: 8, icon: "☁️" },
+              { time: "9 PM", temp: 6, icon: "🌙" },
+            ],
+            days: [
+              { label: "Today", high: 11, low: 4, icon: "⛅" },
+              { label: "Tue", high: 10, low: 3, icon: "☁️" },
+              { label: "Wed", high: 12, low: 5, icon: "🌤️" },
+              { label: "Thu", high: 9, low: 2, icon: "☁️" },
+              { label: "Fri", high: 8, low: 1, icon: "🌧️" },
+            ],
+          },
+          {
+            id: "tokyo", name: "Tokyo", temp: 19, feels: 20, condition: "Rain showers", icon: "🌧️", code: "rain", humidity: 81, wind: 11, uv: 3,
+            hours: [
+              { time: "Now", temp: 19, icon: "🌧️" },
+              { time: "3 PM", temp: 20, icon: "🌦️" },
+              { time: "6 PM", temp: 18, icon: "🌧️" },
+              { time: "9 PM", temp: 17, icon: "☁️" },
+            ],
+            days: [
+              { label: "Today", high: 21, low: 16, icon: "🌧️" },
+              { label: "Tue", high: 22, low: 17, icon: "🌦️" },
+              { label: "Wed", high: 20, low: 15, icon: "☁️" },
+              { label: "Thu", high: 23, low: 18, icon: "🌤️" },
+              { label: "Fri", high: 24, low: 19, icon: "☀️" },
+            ],
+          },
+          {
+            id: "mumbai", name: "Mumbai", temp: 29, feels: 34, condition: "Thunderstorms", icon: "⛈️", code: "storm", humidity: 88, wind: 19, uv: 5,
+            hours: [
+              { time: "Now", temp: 29, icon: "⛈️" },
+              { time: "3 PM", temp: 30, icon: "🌦️" },
+              { time: "6 PM", temp: 28, icon: "⛈️" },
+              { time: "9 PM", temp: 27, icon: "🌧️" },
+            ],
+            days: [
+              { label: "Today", high: 31, low: 26, icon: "⛈️" },
+              { label: "Tue", high: 30, low: 25, icon: "🌧️" },
+              { label: "Wed", high: 32, low: 26, icon: "⛈️" },
+              { label: "Thu", high: 33, low: 27, icon: "🌦️" },
+              { label: "Fri", high: 32, low: 26, icon: "🌤️" },
+            ],
+          },
+        ];
+
+        let cityIndex = 0;
+        let unit = "C";
+
+        const showCity = (i) => {
+          cityIndex = i;
+          update(el);
+        };
+        const toggleUnit = () => {
+          unit = unit === "C" ? "F" : "C";
+          update(el);
+        };
+        const temp = (c) => `${unit === "C" ? c : Math.round((c * 9) / 5 + 32)}°`;
+
+        return () => {
+          const city = CITIES[cityIndex];
+          return html`
+            <section class=${`weather-card code-${city.code}`} aria-label="Weather app micro-app">
+              <div class="weather-top">
+                <div><span class="weather-kicker">4 cities · 5-day outlook</span><h3>Weather</h3></div>
+                <button type="button" class="weather-unit" onclick=${toggleUnit} aria-label=${`Switch to degrees ${unit === "C" ? "Fahrenheit" : "Celsius"}`}>°${unit}</button>
+              </div>
+              <div class="weather-cities" role="group" aria-label="Choose a city">
+                ${CITIES.map((c, i) => html`
+                  <button
+                    type="button"
+                    key=${c.id}
+                    class=${`weather-city${i === cityIndex ? " is-active" : ""}`}
+                    aria-pressed=${i === cityIndex ? "true" : "false"}
+                    onclick=${() => showCity(i)}
+                  >${c.name}</button>
+                `)}
+              </div>
+              <div class="weather-now">
+                <div class="weather-now-left">
+                  <span class="weather-icon" aria-hidden="true">${city.icon}</span>
+                  <div>
+                    <div class="weather-place">${city.name}</div>
+                    <div class="weather-temp">${temp(city.temp)}</div>
+                    <div class="weather-condition">${city.condition} · Feels like ${temp(city.feels)}</div>
+                  </div>
+                </div>
+                <div class="weather-stats">
+                  <span><small>Humidity</small><strong>${city.humidity}%</strong></span>
+                  <span><small>Wind</small><strong>${city.wind} km/h</strong></span>
+                  <span><small>UV index</small><strong>${city.uv}</strong></span>
+                </div>
+              </div>
+              <div class="weather-hours" role="list" aria-label="Hourly outlook">
+                ${city.hours.map((h, i) => html`
+                  <div key=${i} class="weather-hour" role="listitem">
+                    <span>${h.time}</span>
+                    <span aria-hidden="true">${h.icon}</span>
+                    <strong>${temp(h.temp)}</strong>
+                  </div>
+                `)}
+              </div>
+              <div class="weather-days">
+                ${city.days.map((d) => html`
+                  <div key=${d.label} class="weather-day">
+                    <span>${d.label}</span>
+                    <span class="weather-day-icon" aria-hidden="true">${d.icon}</span>
+                    <span class="weather-range"><b>${temp(d.high)}</b><i>${temp(d.low)}</i></span>
+                  </div>
+                `)}
+              </div>
+              <p class="weather-caption">Preset city data · unit toggle · keyed forecast rows.</p>
+            </section>
+          `;
+        };
+      });
+
+      mount(document.getElementById("app"), "x-weather-app");
+    </script>
+  </body>
+</html>

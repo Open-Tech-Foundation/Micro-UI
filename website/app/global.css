@@ -203,7 +203,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 /* Each example has a distinct visual language so the demos feel like separate products. */
 .micro-app-card--kanban { background: #fdf1f4; border-color: #f0c4d2; }
 .micro-app-card--canvas { background: #eefaff; border-color: #c5ebf5; }
-.micro-app-card--gradient { background: #fff9e8; border-color: #f0df9e; }
+.micro-app-card--weather { background: #eaf4ff; border-color: #bcd7ee; }
 .micro-app-card--physics { background: #f2f4f1; border-color: #d4d9d2; }
 .micro-app-card--poll { background: #f4f1ff; border-color: #d5ccf5; }
 .micro-app-card--snake { background: #edfaf0; border-color: #bfe6c9; }
@@ -217,7 +217,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 .demo-frame { display: block; width: 100%; height: 532px; border: 0; background: #1d2229; }
 .demo-frame--kanban { height: 470px; }
 .demo-frame--sketchpad { height: 415px; }
-.demo-frame--gradient { height: 395px; }
+.demo-frame--weather { height: 475px; }
 .demo-frame--gravity { height: 430px; }
 .demo-frame--poll { height: 530px; }
 .demo-frame--snake { height: 420px; }
@@ -232,7 +232,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 :root[data-theme="dark"] .code-chip { color: #ffb784; }
 :root[data-theme="dark"] .micro-app-card--kanban { background: #241318; border-color: #5e2a3a; }
 :root[data-theme="dark"] .micro-app-card--canvas { background: #0d2229; border-color: #225968; }
-:root[data-theme="dark"] .micro-app-card--gradient { background: #292515; border-color: #6b5d27; }
+:root[data-theme="dark"] .micro-app-card--weather { background: #0c1a26; border-color: #234a63; }
 :root[data-theme="dark"] .micro-app-card--physics { background: #16191c; border-color: #3a424b; }
 :root[data-theme="dark"] .micro-app-card--poll { background: #191530; border-color: #3a3263; }
 :root[data-theme="dark"] .micro-app-card--snake { background: #0f1f14; border-color: #245232; }

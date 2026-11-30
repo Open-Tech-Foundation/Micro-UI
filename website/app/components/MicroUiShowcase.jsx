@@ -103,18 +103,18 @@ export default function MicroAppsGallery() {
         </AppWindow>
         <div className="micro-app-caption"><strong>02 / Sketchpad</strong><span>Canvas · brushes · color palette</span></div>
       </article>
-      <article className="micro-app-card micro-app-card--gradient">
-        <AppWindow title="Gradient mixer">
+      <article className="micro-app-card micro-app-card--weather">
+        <AppWindow title="Weather">
           <iframe
-            className="demo-frame demo-frame--gradient"
-            src="/demos/gradient.html"
-            title="Gradient mixer micro-app"
+            className="demo-frame demo-frame--weather"
+            src="/demos/weather.html"
+            title="Weather micro-app"
             loading="lazy"
             sandbox="allow-scripts allow-forms allow-popups"
             allow="clipboard-write"
           />
         </AppWindow>
-        <div className="micro-app-caption"><strong>03 / Gradient mixer</strong><span>Color inputs · ranges · derived CSS</span></div>
+        <div className="micro-app-caption"><strong>03 / Weather</strong><span>City presets · unit toggle · forecast</span></div>
       </article>
       <article className="micro-app-card micro-app-card--physics">
         <AppWindow title="Gravity lab">

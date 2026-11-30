@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Replaced the Gradient mixer with a Weather micro-app (`public/demos/weather.html`): four preset cities with current conditions, humidity/wind/UV stats, an hourly strip and a keyed five-day forecast, plus a °C/°F toggle. It uses no weather API or tiles — all data is local — so the gallery stays self-contained; content checks pin the new card and the browser e2e switches city and units.
 - Added an eighth gallery micro-app, Interactive Quiz (`public/demos/quiz.html`): a 20-question challenging quiz bank (science, logic, technology, history, geography and unusual facts) that draws five unique questions at random each run (and a fresh five on "Try again"), with a progress bar, instant right/wrong feedback naming the correct answer, a derived score with a review list, and a reset. The question, feedback and results screens are conditional views over plain state, the option buttons are keyed, and the app is a self-contained light-themed HTML file using the documented esm.sh runtime — filling the slot left by the Map explorer.
 - Every landing gallery app is now a standalone single HTML file (`website/public/demos/*.html` — kanban, sketchpad, gradient, gravity, poll, snake, plus the map and compare apps) embedded in a sandboxed iframe (`sandbox="allow-scripts allow-popups"`), each with its own markup, styles, and logic and the Micro-UI runtime from the documented esm.sh CDN. The 1,200-line `MicroUiShowcase.jsx` monolith is reduced to the hero preview plus the gallery shell, and some 120 dead demo rules are gone from `global.css`. Only the hero preview still registers a custom element in the page itself.
 - Added an eighth gallery micro-app, Compare (`public/demos/compare.html`): a self-contained single HTML file filling the half-width slot beside Snake — a designed framework-comparison table with sortable headers, a live filter, a build-step ✅/❌ column, a leader highlight, footer averages, a sticky header over a scrolling body, and keyed rows so re-sorts move nodes instead of rebuilding them. The landing gallery now shows eight micro-apps.
@@ -49,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added links to the public Micro-UI site and documentation in the main README.
 
 ### Removed
+- Removed the Gradient mixer gallery app (`website/public/demos/gradient.html`) and its card, styles and test entries, replaced by the Weather micro-app above.
 - Removed the Map explorer gallery app (`website/public/demos/map.html`) and its card, styles and content-test entries: its OpenStreetMap tiles were not loading, so the gallery dropped to seven apps until the Interactive Quiz took the slot (see Added).
 
 ### Fixed

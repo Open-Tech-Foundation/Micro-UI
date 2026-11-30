@@ -321,7 +321,41 @@ async function main() {
     assert(quiz.stacked === true, "the quiz header wrapped the question and options");
     assert(quiz.feedback.toLowerCase().includes("answer"), `quiz feedback was ${quiz.feedback}`);
     assert(quiz.count?.includes("2 / 5"), `quiz progress was ${quiz.count}`);
-    console.log("docs e2e (sidebar pinned, AFW tabs, quiz flow): 3 passed, 0 failed");
+    // Weather uses preset data, so the e2e can switch cities and units without
+    // depending on a live forecast API.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/demos/weather.html`,
+    });
+    let weather;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `(async () => {
+          const cities = [...document.querySelectorAll(".weather-city")];
+          if (cities.length !== 4) return { ready: false };
+          cities[1].click();
+          await new Promise((r) => setTimeout(r, 50));
+          const place = document.querySelector(".weather-place")?.textContent.trim();
+          const before = document.querySelector(".weather-temp")?.textContent.trim();
+          document.querySelector(".weather-unit")?.click();
+          await new Promise((r) => setTimeout(r, 50));
+          return {
+            ready: true,
+            place,
+            before,
+            after: document.querySelector(".weather-temp")?.textContent.trim(),
+          };
+        })()`,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      weather = result.result.value;
+      if (weather?.ready && weather.place === "Oslo" && weather.after === "48°") break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(weather?.ready === true, "the weather demo did not render its cities");
+    assert(weather.place === "Oslo", `weather city was ${weather.place}`);
+    assert(weather.before === "9°" && weather.after === "48°", `weather temperature went ${weather.before} → ${weather.after}`);
+    console.log("docs e2e (sidebar, tabs, quiz, weather): 4 passed, 0 failed");
   } finally {
     connection?.close();
     try {

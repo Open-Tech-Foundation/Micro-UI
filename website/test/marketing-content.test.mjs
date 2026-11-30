@@ -9,7 +9,7 @@ const read = (path) =>
 const apps = [
   ["kanban", ["kanban-list", "dropCard", "x-kanban"]],
   ["sketchpad", ["sketch-canvas", "brushSize", "x-sketchpad"]],
-  ["gradient", ["gradient-copyrow", "navigator.clipboard", "x-gradient-mixer"]],
+  ["weather", ["weather-now", "toggleUnit", "weather-days", "x-weather-app"]],
   ["gravity", ["gravity-canvas", "stepWorld", "x-gravity-lab"]],
   ["poll", ["poll-track", "castVote", "x-poll-board"]],
   ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
@@ -45,7 +45,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).toContain("Kanban");
   expect(showcase).toContain("01 / Kanban");
   expect(showcase).toContain("Sketchpad");
-  expect(showcase).toContain("Gradient mixer");
+  expect(showcase).toContain("Weather");
+  expect(showcase).toContain("03 / Weather");
   expect(showcase).toContain("Gravity lab");
   expect(showcase).toContain("04 / Gravity lab");
   expect(showcase).toContain("Poll board");
@@ -63,7 +64,7 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).not.toContain("Easing lab");
   expect(showcase).not.toContain("Focus timer");
   // Every gallery app is a standalone file in a sandboxed iframe.
-  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "compare", "quiz"]) {
+  for (const name of ["kanban", "sketchpad", "weather", "gravity", "poll", "snake", "compare", "quiz"]) {
     expect(showcase).toContain(`/demos/${name}.html`);
   }
   expect(showcase).toContain('sandbox="allow-scripts allow-forms allow-popups"');
@@ -77,6 +78,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(styles).toContain(".micro-app-card--compare");
   expect(styles).toContain(".micro-app-card--quiz");
   expect(styles).toContain(".demo-frame--quiz");
+  expect(styles).toContain(".micro-app-card--weather");
+  expect(styles).toContain(".demo-frame--weather");
   expect(styles).toContain(".micro-app-card--kanban");
   expect(styles).toContain(".demo-frame");
   expect(styles).toContain(".demo-frame--kanban");
@@ -86,6 +89,7 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(styles).not.toContain(".kanban-list");
   expect(styles).not.toContain(".sketch-canvas");
   expect(styles).not.toContain(".gradient-preview");
+  expect(styles).not.toContain(".micro-app-card--gradient");
   expect(styles).not.toContain(".gravity-canvas");
   expect(styles).not.toContain(".poll-track");
   expect(styles).not.toContain(".snake-canvas");
@@ -104,6 +108,18 @@ test("every demo guard defines the tag it checked", async () => {
   const defines = [...showcase.matchAll(/define\(DEMO_TAGS\[(\d+)\]/g)].map((m) => m[1]);
   expect(guards.length).toBe(defines.length);
   expect(JSON.stringify(guards)).toBe(JSON.stringify(defines));
+});
+
+test("the Weather micro-app uses preset cities and a unit toggle", async () => {
+  const weather = await read("public/demos/weather.html");
+  expect(weather).toContain("const CITIES = [");
+  expect(weather).toContain("const toggleUnit = () =>");
+  expect(weather).toContain("const temp = (c) =>");
+  expect(weather).toContain("weather-now");
+  expect(weather).toContain("weather-hours");
+  expect(weather).toContain("weather-days");
+  expect(weather).toContain("Preset city data · unit toggle · keyed forecast rows.");
+  expect(weather).not.toContain("fetch(");
 });
 
 test("the Quiz micro-app covers questions, feedback and results", async () => {
