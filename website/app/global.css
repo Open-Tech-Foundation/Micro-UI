@@ -81,6 +81,11 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 
 .hero-art { position: relative; min-height: 430px; }
 .hero-mini-app { position: absolute; top: 50%; left: 50%; z-index: 1; width: min(320px, calc(100% - 72px)); padding: 20px; border: 1px solid #3a424b; border-radius: 16px; color: #f3f5f7; background: #1d2229; box-shadow: 0 25px 55px rgba(21,24,29,.2), 0 0 0 8px rgba(255,107,53,.07); transform: translate(-50%, -50%) rotate(-4deg); }
+.hero-load-error { position: absolute; top: 50%; left: 50%; z-index: 2; width: min(320px, calc(100% - 72px)); padding: 20px; border: 1px solid #d8dee9; border-radius: 16px; color: #1e293b; background: #fff; text-align: center; font: 13px/1.5 system-ui, sans-serif; box-shadow: 0 25px 55px rgba(21,24,29,.2); transform: translate(-50%, -50%) rotate(-4deg); }
+.hero-load-error[hidden] { display: none; }
+.hero-load-error strong { display: block; margin-bottom: 5px; font-size: 15px; }
+.hero-load-error span { color: #5b6b80; }
+.hero-load-error button { margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 8px; color: #fff; background: #4f46e5; font: 600 12px system-ui, sans-serif; cursor: pointer; }
 .hero-mini-app__header { display: flex; align-items: center; gap: 8px; color: #8e989f; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .hero-mini-app__header strong { margin-left: auto; color: #8af2b8; font-size: 9px; }
 .hero-mini-app__window { display: flex; gap: 4px; }

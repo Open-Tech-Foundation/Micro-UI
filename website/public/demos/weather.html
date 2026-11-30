@@ -56,12 +56,41 @@
         .weather-now { flex-direction: column; align-items: flex-start; }
         .weather-stats { width: 100%; justify-content: space-between; }
       }
-    </style>
+      /* Visible failure state: the runtime is loaded dynamically so a CDN
+         outage shows a retry card instead of a blank iframe. */
+      .demo-load-error { max-width: 420px; margin: 28px auto; padding: 18px; border: 1px solid #d8dee9; border-radius: 12px; background: #fff; color: #1e293b; font: 13px/1.5 system-ui, sans-serif; text-align: center; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+      .demo-load-error[hidden] { display: none; }
+      .demo-load-error strong { display: block; margin-bottom: 6px; font-size: 15px; }
+      .demo-load-error button { margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 8px; color: #fff; background: #4f46e5; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+      .demo-load-error button:hover { background: #4338ca; }
+</style>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <div class="demo-load-error" id="load-error" role="alert" hidden>
+        <strong>This demo could not load.</strong>
+        <span>The Micro-UI runtime is temporarily unavailable.</span>
+        <button type="button" id="retry-load">Try again</button>
+      </div>
+    </main>
     <script type="module">
-      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+      // Runtime is imported dynamically so a CDN failure can be shown to the
+      // user. Add ?failRuntime=1 to the URL to preview the failure state.
+      const MICRO_UI_CDN = "https://esm.sh/@opentf/micro-ui?min";
+      let micro;
+      try {
+        if (new URLSearchParams(location.search).has("failRuntime")) {
+          throw new Error("forced runtime failure");
+        }
+        micro = await import(MICRO_UI_CDN);
+      } catch (error) {
+        const notice = document.getElementById("load-error");
+        if (notice) notice.hidden = false;
+        document.getElementById("retry-load")?.addEventListener("click", () => location.reload());
+        console.error("Micro-UI runtime failed to load", error);
+        throw error;
+      }
+      const { define, html, onReady, update, mount } = micro;
 
       // Weather app: preset city data (no external API), derived temperature
       // units and keyed forecast rows. Switching a city or unit re-renders

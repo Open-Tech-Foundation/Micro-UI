@@ -46,6 +46,11 @@ export default function HomePage() {
           <div className="orbit orbit--two" aria-hidden="true" />
           <div className="orbit orbit--three" aria-hidden="true" />
           <x-micro-ui-hero-preview />
+          <div className="hero-load-error" role="alert" hidden>
+            <strong>Live preview unavailable</strong>
+            <span>The Micro-UI runtime could not load.</span>
+            <button type="button" onclick={() => window.location.reload()}>Reload</button>
+          </div>
           <div className="code-chip code-chip--top" aria-hidden="true">html<span>`...`</span></div>
           <div className="code-chip code-chip--right" aria-hidden="true">update<span>(el)</span></div>
           <div className="code-chip code-chip--bottom" aria-hidden="true">define<span>(tag)</span></div>

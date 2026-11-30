@@ -30,6 +30,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).toContain('const MICRO_UI_CDN = "https://esm.sh/@opentf/micro-ui?min";');
   expect(showcase).toContain("await import(MICRO_UI_CDN)");
   expect(showcase).toContain("x-micro-ui-hero-preview");
+  expect(page).toContain("hero-load-error");
+  expect(showcase).toContain("Micro-UI runtime failed to load");
   expect(page).not.toContain('role="img" aria-label="Micro-UI build queue micro-app preview"');
   expect(page).toContain('aria-hidden="true"');
   expect(showcase).not.toContain("x-micro-ui-kanban");
@@ -123,6 +125,17 @@ test("the Weather micro-app uses preset cities and a unit toggle", async () => {
   expect(weather).toContain("Preset city data · unit toggle · keyed forecast rows.");
   expect(weather).toContain("#4f647c");
   expect(weather).not.toContain("fetch(");
+});
+
+test("every gallery app shows a retryable failure state", async () => {
+  for (const [name] of apps) {
+    const source = await read(`public/demos/${name}.html`);
+    expect(source).toContain('id="load-error"');
+    expect(source).toContain('id="retry-load"');
+    expect(source).toContain("await import(MICRO_UI_CDN)");
+    expect(source).toContain("failRuntime");
+    expect(source).toContain("Micro-UI runtime failed to load");
+  }
 });
 
 test("the Quiz micro-app covers questions, feedback and results", async () => {

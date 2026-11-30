@@ -249,6 +249,27 @@ async function main() {
       `sidebar moved from ${layout.before}px to ${layout.after}px`,
     );
 
+    // The hero preview shares the CDN failure path. Forcing it must reveal the
+    // fallback card even though the module evaluates before the page mounts.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/?failRuntime=1`,
+    });
+    let heroFailure;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `(() => {
+          const box = document.querySelector(".hero-load-error");
+          return box && !box.hidden ? { hidden: box.hidden, text: box.textContent.trim() } : null;
+        })()`,
+        returnByValue: true,
+      });
+      heroFailure = result.result.value;
+      if (heroFailure) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(heroFailure?.hidden === false, "the hero runtime failure card did not appear");
+    assert(heroFailure.text.includes("could not load"), `hero failure card said ${heroFailure.text}`);
+
     // The installation page's package-manager tabs come from @opentf/afw-docs.
     // Check they hydrate and switch panels after the static HTML is adopted.
     await connection.send("Page.navigate", {
@@ -303,6 +324,27 @@ async function main() {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert(frames >= 3, `recipes page embedded ${frames} demo frames`);
+
+    // Forcing a runtime failure must show the visible retry card, not a blank
+    // iframe. The same state appears on a real CDN outage.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/demos/quiz.html?failRuntime=1`,
+    });
+    let failure;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `(() => {
+          const box = document.querySelector(".demo-load-error");
+          return box && !box.hidden ? { hidden: box.hidden, text: box.textContent.trim() } : null;
+        })()`,
+        returnByValue: true,
+      });
+      failure = result.result.value;
+      if (failure) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(failure?.hidden === false, "the runtime failure card did not appear");
+    assert(failure.text.includes("could not load"), `failure card said ${failure.text}`);
 
     // Standalone gallery demos load Micro-UI from the CDN. Drive the quiz to
     // catch runtime/template errors that static source checks cannot see.
@@ -398,7 +440,7 @@ async function main() {
     assert(weather?.ready === true, "the weather demo did not render its cities");
     assert(weather.place === "Oslo", `weather city was ${weather.place}`);
     assert(weather.before === "9°" && weather.after === "48°", `weather temperature went ${weather.before} → ${weather.after}`);
-    console.log("docs e2e (sidebar, tabs, recipes, quiz, weather): 6 passed, 0 failed");
+    console.log("docs e2e (sidebar, hero failure, tabs, recipes, demo failure, quiz, weather): 8 passed, 0 failed");
   } finally {
     connection?.close();
     try {

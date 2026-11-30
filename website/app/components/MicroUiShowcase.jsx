@@ -8,7 +8,11 @@ const MICRO_UI_CDN = "https://esm.sh/@opentf/micro-ui?min";
 async function registerMicroUiDemos() {
   if (DEMO_TAGS.every((tag) => customElements.get(tag))) return;
 
-  const { define, html, update } = await import(MICRO_UI_CDN);
+  try {
+    if (new URLSearchParams(location.search).has("failRuntime")) {
+      throw new Error("forced runtime failure");
+    }
+    const { define, html, update } = await import(MICRO_UI_CDN);
 
   if (!customElements.get(DEMO_TAGS[0])) {
     define(DEMO_TAGS[0], (el) => {
@@ -52,6 +56,18 @@ async function registerMicroUiDemos() {
         `;
       };
     });
+  }
+  } catch (error) {
+    // This module is evaluated before mountApp() builds the page, so the
+    // notice may not exist yet. Retry briefly until the shell is in place.
+    let attempts = 0;
+    const showFailure = () => {
+      const notice = document.querySelector(".hero-load-error");
+      if (notice) notice.hidden = false;
+      else if (attempts++ < 50) setTimeout(showFailure, 50);
+    };
+    showFailure();
+    console.error("Micro-UI runtime failed to load", error);
   }
 }
 
