@@ -17,23 +17,16 @@
       }
       button { font: inherit; }
       .quiz-card { padding: 27px; }
-      .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 22px; align-items: start; }
+      .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 22px; align-items: stretch; }
       .quiz-main { min-width: 0; }
       .quiz-top { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
       .quiz-kicker { color: #4f46e5; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
       .quiz-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; color: #0f172a; }
-      .quiz-side { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+      .quiz-side { display: flex; justify-content: center; align-items: center; height: 100%; }
       .quiz-ring { position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#4f46e5 var(--p), #e2e8f0 0); }
       .quiz-ring::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: #f8faff; }
       .quiz-ring-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
       .quiz-ring-inner strong { color: #312e81; font-size: 30px; font-weight: 800; letter-spacing: -.06em; }
-      .quiz-ring-inner span { color: #5b6b80; font: 9px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
-      .quiz-side-meta { display: flex; justify-content: space-between; width: 100%; padding-top: 8px; border-top: 1px solid #eef2f7; color: #5b6b80; font: 10px "DM Mono", ui-monospace, monospace; }
-      .quiz-side-meta strong { color: #1e293b; }
-      .quiz-dots { display: flex; gap: 5px; }
-      .quiz-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e2e8f0; }
-      .quiz-dots i.is-right { background: #16a34a; }
-      .quiz-dots i.is-wrong { background: #dc2626; }
       .quiz-prompt { margin: 22px 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
       .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
       .quiz-option { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 12px; border: 1px solid #dbe2ec; border-radius: 10px; color: #1e293b; background: #ffffff; font-size: 12px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; }
@@ -69,9 +62,7 @@
       @media (max-width: 480px) {
         .quiz-card { padding: 19px; }
         .quiz-layout { grid-template-columns: 1fr; }
-        .quiz-side { flex-direction: row; flex-wrap: wrap; justify-content: center; }
         .quiz-ring { width: 120px; height: 120px; }
-        .quiz-side-meta { width: auto; border-top: 0; }
         .quiz-options { grid-template-columns: 1fr; }
       }
     </style>
@@ -220,15 +211,7 @@
                   <div class="quiz-ring" role="img" aria-label=${`${progress}% complete`} style=${`--p:${progress * 3.6}deg`}>
                     <div class="quiz-ring-inner">
                       <strong>${done ? TOTAL : index + 1}/${TOTAL}</strong>
-                      <span>question</span>
                     </div>
-                  </div>
-                  <div class="quiz-side-meta"><span>Progress</span><strong>${progress}%</strong></div>
-                  <div class="quiz-side-meta"><span>Correct</span><strong>${score}/${TOTAL}</strong></div>
-                  <div class="quiz-dots" aria-hidden="true">
-                    ${Array.from({ length: TOTAL }, (_, i) => html`
-                      <i key=${i} class=${i < answers.length ? (answers[i].correct ? "is-right" : "is-wrong") : ""}></i>
-                    `)}
                   </div>
                 </aside>
               </div>
