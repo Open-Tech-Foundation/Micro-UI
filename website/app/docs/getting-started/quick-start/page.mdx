@@ -5,7 +5,11 @@ description: Build a counter custom element with Micro-UI in one file.
 
 # Quick start
 
-This complete example defines a custom element, keeps its count in ordinary JavaScript, and explicitly updates the element after a click:
+This complete example defines a custom element, keeps its count in ordinary JavaScript, and explicitly updates the element after a click.
+
+You can also download [starter.html](/starter.html) and open it directly — it is the same pattern with a few accessibility details added.
+
+**index.html**
 
 ```html
 <script type="module">
@@ -25,4 +29,30 @@ This complete example defines a custom element, keeps its count in ordinary Java
 <x-counter count="0"></x-counter>
 ```
 
-The same element can be placed inside a page rendered by OTF Web, React, Astro, a server template, or plain HTML. The host owns the page; the custom element owns this interaction.
+**Expected result:** a button that reads `Count: 0`, increments to `Count: 1` on click, and stays incremented when other parts of the page change.
+
+The same element can be placed inside a page rendered by AFW, React, Astro, a server template, or plain HTML. The host owns the page; the custom element owns this interaction.
+
+## Read it line by line
+
+- `define("x-counter", ...)` registers a custom element named `<x-counter>`. The `setup` function runs once per element.
+- `let count = 0` is plain state. Micro-UI does not wrap it in a signal.
+- The function you return is the render function. `html` produces the view and interpolates `count` as text.
+- `update(el)` tells Micro-UI to re-render this element. Without it, the variable changes but the DOM does not.
+- `mount(...)` attaches a root element. If you are writing plain HTML you can also place `<x-counter>` directly in the document.
+
+## Coming from React or Solid
+
+| If you normally write… | In Micro-UI, use… |
+| --- | --- |
+| `useState(0)` | `let count = 0`, then `update(el)` |
+| `useEffect(() => …, [])` | `onMount(() => …)` and `onCleanup(fn)` |
+| `{items.map(x => <Row key={x.id} />)}` | A keyed `.map()` returning `html` templates — see [Composition](/docs/core-concepts/composition) |
+| A component library | Plain HTML inside `html` templates; no JSX or compiler |
+| An app-wide state store | The optional [`store`](/docs/api/store), or a plain shared object |
+
+## What to read next
+
+- [State and updates](/docs/core-concepts/state) — what `update(el)` and `flush()` do.
+- [Composition](/docs/core-concepts/composition) — attributes, object properties, callbacks and keyed lists.
+- [Troubleshooting](/docs/troubleshooting) — the mistakes that are easy to make.

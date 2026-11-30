@@ -5,7 +5,54 @@ description: A small functional JavaScript UI library for lightweight interactiv
 
 # Micro-UI
 
-A small functional JavaScript UI library for AI agents to generate lightweight, interactive micro-apps.
+A small functional UI runtime for interactive tools, prototypes, and AI-generated micro-apps. No build step, no virtual DOM ceremony — just custom elements, templates, and explicit updates.
+
+## Your first 60 seconds
+
+Save this as `index.html` and open it in a browser:
+
+**index.html**
+
+```html
+<!doctype html>
+<html lang="en">
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, mount, update } from "https://esm.sh/@opentf/micro-ui?min";
+
+      define("x-counter", (el) => {
+        let count = 0;
+        return () => html`
+          <button type="button" onclick=${() => { count++; update(el); }}>
+            Count: ${count}
+          </button>
+        `;
+      });
+
+      mount(document.getElementById("app"), "x-counter");
+    </script>
+  </body>
+</html>
+```
+
+Want a fuller starting point? Download [starter.html](/starter.html) — it includes a labelled button, an `aria-live` count, and comments for each step.
+
+## What just happened
+
+1. `define(tag, setup)` registers a real custom element. `setup` runs once when it connects and returns the render function.
+2. State is an ordinary variable. There is no signal wrapper and no dependency tracking.
+3. `html\`...\`` builds the view. Interpolated values become text, not markup.
+4. After changing state you call `update(el)`. That re-renders only this element, reusing DOM nodes where it can.
+
+## Start here
+
+- [Quick start](/docs/getting-started/quick-start) — the counter above, explained line by line.
+- [State and updates](/docs/core-concepts/state) — when and why to call `update(el)`.
+- [Composition](/docs/core-concepts/composition) — props, callbacks, and keyed lists.
+- [Recipes](/docs/recipes) — copy-paste patterns with live examples.
+- [Troubleshooting](/docs/troubleshooting) — the mistakes that are easy to make.
+- [When to use Micro-UI](/docs/when-to-use) — where it fits and where it doesn't.
 
 ## Features
 
@@ -21,12 +68,10 @@ A small functional JavaScript UI library for AI agents to generate lightweight, 
 
 ## How it works
 
-Micro-UI parses each `html` template once and caches the resulting static description on the template literal. Re-renders only re-evaluate the `${...}` bindings rather than rebuilding the description of the whole tree.
+Micro-UI parses each `html` template once and caches the static description on the template literal. Re-renders only re-evaluate the `${...}` bindings rather than rebuilding the whole tree.
 
 Rendering produces a small virtual tree, which is diffed against the previous one and applied to the DOM. It is deliberately minimal: there is no compiler, signals, fiber, or scheduler, and there is one reconciliation root per custom element rather than one app-wide tree.
 
 ## Where it fits
 
-Micro-UI is designed for a focused interaction inside a larger page. Let the host framework own routing, layouts, and data loading; mount a Micro-UI custom element where a small, stateful tool belongs.
-
-The [live examples](/#demo) show five different interactions running inside this OTF Web site.
+Micro-UI is designed for a focused interaction inside a larger page. Let the host framework own routing, layouts, and data loading; mount a Micro-UI custom element where a small, stateful tool belongs. This site follows that split: the shell is AFW, and each [live example](/#demo) runs as a sandboxed standalone HTML file. See [When to use Micro-UI](/docs/when-to-use) for the boundaries.

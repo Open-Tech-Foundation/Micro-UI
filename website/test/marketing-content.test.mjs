@@ -262,6 +262,35 @@ test("the footer matches the shared OTF org-site chrome", async () => {
   expect(styles).toContain(".site-footer-badge-accent");
 });
 
+test("the docs teach first-timers with a runnable starter", async () => {
+  const overview = await read("app/docs/page.mdx");
+  const quickStart = await read("app/docs/getting-started/quick-start/page.mdx");
+  const troubleshooting = await read("app/docs/troubleshooting/page.mdx");
+  const whenToUse = await read("app/docs/when-to-use/page.mdx");
+  const recipes = await read("app/docs/recipes/page.mdx");
+  const meta = await read("app/docs/_meta.js");
+  const starter = await read("public/starter.html");
+
+  expect(overview).toContain("Your first 60 seconds");
+  expect(overview).toContain("What just happened");
+  expect(overview).toContain("Start here");
+  expect(overview).toContain("[starter.html](/starter.html)");
+  expect(quickStart).toContain("Coming from React or Solid");
+  expect(troubleshooting).toContain("already defined");
+  expect(troubleshooting).toContain("unclosed");
+  expect(whenToUse).toContain("A poor fit");
+  expect(recipes).toContain('/demos/poll.html');
+  expect(recipes).toContain('/demos/gravity.html');
+  expect(recipes).toContain('/demos/compare.html');
+  expect(meta).toContain('recipes: "Recipes"');
+  expect(meta).toContain('troubleshooting: "Troubleshooting"');
+  expect(meta).toContain('"when-to-use": "When to use Micro-UI"');
+  expect(starter).toContain('https://esm.sh/@opentf/micro-ui?min');
+  expect(starter).toContain('mount(document.getElementById("app"), "x-first-app")');
+  expect(starter).toContain('aria-live="polite"');
+  expect(starter).toContain('type="button"');
+});
+
 test("the standalone website uses the AFW toolchain", async () => {
   const pkg = JSON.parse(await read("package.json"));
   expect(pkg.dependencies["@opentf/afw"]).toBe("0.41.0");

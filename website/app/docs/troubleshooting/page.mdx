@@ -1,0 +1,93 @@
+---
+title: Troubleshooting
+description: Fix the mistakes that are easy to make when writing Micro-UI micro-apps.
+---
+
+# Troubleshooting
+
+The failures below are the ones that catch people (and agents) most often. Each has a quick check and a fix.
+
+## Nothing renders
+
+- Did you call `mount(target, "tag")` or place the tag in the document?
+- Does the tag in `define(...)` match the tag you mounted? Custom element names need a hyphen.
+- If you are loading from a CDN, check the browser console for a failed import. The examples in this repo use `https://esm.sh/@opentf/micro-ui?min`.
+
+## State changes but the DOM does not
+
+Micro-UI has no automatic reactivity. Every mutation must be followed by `update(el)`:
+
+```js
+const increment = () => {
+  count++;
+  update(el); // <- this line is the one people forget
+};
+```
+
+If you need the DOM to be current immediately, call `flush()` after `update(el)`.
+
+## "already defined" on every page load
+
+`define` refuses to register a tag twice. Guard it when a module might run more than once:
+
+```js
+if (!customElements.get("x-counter")) {
+  define("x-counter", (el) => () => html`...`);
+}
+```
+
+The gallery on this site uses one guard per demo tag and a content check that pairs each guard with its `define` call.
+
+## A list loses focus, input values or component identity
+
+Add a stable `key` to rows that can move:
+
+```js
+html`<ul>${rows.map((row) => html`
+  <li key=${row.id}>${row.label}</li>
+`)}</ul>`
+```
+
+Without `key`, rows are patched by position. With it, the reconciler moves the existing nodes.
+
+## The layout goes sideways for no apparent reason
+
+A missing closing tag inside a `html` template is parsed as HTML, so one unclosed `<div>` can silently wrap the rest of the view. If a flex or grid container suddenly contains things that should be siblings, count your opening and closing tags:
+
+```js
+// Broken: the inner div is never closed, so .header wraps the whole card.
+html`
+  <div class="header">
+    <div><span>Title</span><h3>Example</h3>
+    <span class="count">1 / 5</span>
+  </div>
+`
+
+// Fixed: close the inner div before the count.
+html`
+  <div class="header">
+    <div><span>Title</span><h3>Example</h3></div>
+    <span class="count">1 / 5</span>
+  </div>
+`
+```
+
+## Text shows entity codes instead of characters
+
+Interpolated values are inserted as real text nodes, not HTML. If you wrote `&amp;` in a template literal it may be displayed literally; put the character itself in the string. Do not reach for `html.raw` to fix display text — see [Security](/docs/security).
+
+## Timers or listeners keep running after removal
+
+Use the lifecycle hooks. `setup` runs once; anything it starts should be cleaned up:
+
+```js
+define("x-clock", (el) => {
+  const stop = startTicker(el);
+  onCleanup(() => stop());
+  return () => html`<time>${now()}</time>`;
+});
+```
+
+## An event handler error did not show a component error boundary
+
+Event-handler errors are ordinary DOM errors and reach `window.onerror`. Render, setup, reconcile and `onReady` errors are reported per component and do not take down the page. See [Lifecycle](/docs/core-concepts/lifecycle) for the boundary behaviour.

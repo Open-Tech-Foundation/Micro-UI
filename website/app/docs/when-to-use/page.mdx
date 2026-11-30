@@ -1,0 +1,44 @@
+---
+title: When to use Micro-UI
+description: Where a tiny micro-app runtime fits, and where a full framework is the better tool.
+---
+
+# When to use Micro-UI
+
+Micro-UI is a runtime for **small, focused, self-contained interfaces**. It is deliberately not an application framework.
+
+## A good fit
+
+- A single interaction embedded in a larger page: a poll, a board, a calculator, a canvas toy.
+- AI-generated UI, where the API surface needs to be small enough to generate reliably.
+- Prototypes and internal tools that should work by opening one HTML file.
+- Widgets that must drop into any host — plain HTML, a server template, React, Astro or AFW — without sharing its toolchain.
+- Sandboxed demos or docs examples that need their own markup, styles and logic.
+
+The pattern is: the host owns routing, layout, authentication and data loading; the Micro-UI custom element owns one stateful surface.
+
+## A poor fit
+
+- Multi-page apps with nested routes, layouts and shared data loaders.
+- Server rendering, streaming or hydration of a whole page.
+- Large state graphs that want signals, derived values and fine-grained subscriptions.
+- Teams that want a component ecosystem, devtools and build-time type checking.
+
+For those, use a full framework. This site is an example of the split: the marketing shell and docs are built with [AFW](https://afw.opentechf.org/), while every gallery app is a standalone Micro-UI HTML file in a sandboxed iframe.
+
+## Why the split works
+
+- **The shell needs SEO and routing** → prerendered AFW pages, real `<head>` metadata and a sitemap.
+- **The demos need isolation** → one HTML file each, no shared CSS, no shared state, CDN runtime only.
+- **The runtime stays tiny** → Micro-UI does not carry routing or SSR code it would never use.
+
+## Decision checklist
+
+Use Micro-UI if you can answer yes to most of these:
+
+1. Does the whole UI fit in one custom element with a handful of state variables?
+2. Can interactions be described as "change a variable, call `update(el)`"?
+3. Can the host page provide routing, layout and data?
+4. Is a single HTML file a useful delivery format?
+
+If not, start with a full framework and reach for Micro-UI only for the small pieces.

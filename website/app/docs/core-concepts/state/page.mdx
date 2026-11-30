@@ -43,3 +43,5 @@ define("x-greeting", (el, props) => {
 ```
 
 An attribute changed from outside is picked up by the next `update()`. Attributes bound from a parent template are patched when the parent re-renders.
+
+If the DOM did not change after you mutated a variable, see [Troubleshooting](/docs/troubleshooting) — a missing `update(el)` is the usual cause.

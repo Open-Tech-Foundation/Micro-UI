@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My first Micro-UI app</title>
+  </head>
+  <body>
+    <main id="app"></main>
+
+    <script type="module">
+      import { define, html, mount, update } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // 1. define(tag, setup): setup runs once when the element connects.
+      define("x-first-app", (el) => {
+        // 2. State is an ordinary variable.
+        let count = 0;
+
+        // 3. The returned function renders the view.
+        return () => html`
+          <section aria-label="First Micro-UI app">
+            <h1>Micro-UI starter</h1>
+            <p aria-live="polite">Count: ${count}</p>
+            <button type="button" onclick=${() => { count++; update(el); }}>
+              Add one
+            </button>
+          </section>
+        `;
+      });
+
+      // 4. Mount the element into the page.
+      mount(document.getElementById("app"), "x-first-app");
+    </script>
+  </body>
+</html>

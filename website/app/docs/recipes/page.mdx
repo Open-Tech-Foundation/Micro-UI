@@ -1,0 +1,117 @@
+---
+title: Recipes
+description: Copy-paste Micro-UI patterns with live examples from the gallery.
+---
+
+# Recipes
+
+Each recipe is a small pattern you can paste into a single HTML file. The live examples below are the real standalone apps from the gallery.
+
+## A keyed list that reorders
+
+**The pattern:** keep rows in an array, derive a sorted or filtered copy, and give every row a stable `key`.
+
+```js
+let query = "";
+
+define("x-list", (el) => {
+  let rows = [
+    { id: "a", label: "Alpha", votes: 4 },
+    { id: "b", label: "Beta", votes: 7 },
+  ];
+
+  const vote = (id) => {
+    rows = rows.map((r) => (r.id === id ? { ...r, votes: r.votes + 1 } : r));
+    update(el);
+  };
+
+  return () => html`
+    <ul>${[...rows]
+      .sort((a, b) => b.votes - a.votes)
+      .map((r) => html`
+        <li key=${r.id}>
+          ${r.label} — ${r.votes}
+          <button type="button" onclick=${() => vote(r.id)}>+1</button>
+        </li>
+      `)}</ul>
+  `;
+});
+```
+
+The key keeps the existing `<li>` nodes — and any input focus inside them — attached to their row when the sort order changes.
+
+<iframe src="/demos/poll.html" title="Live poll board example" width="100%" height="520" loading="lazy" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+
+[Open the standalone poll app](/demos/poll.html)
+
+## Canvas drawing with a reactive HUD
+
+**The pattern:** draw imperatively to the canvas inside `onReady`, and let `update(el)` re-render only the small HUD around it.
+
+```js
+define("x-sandbox", (el) => {
+  let frame = 0;
+
+  onReady(() => {
+    const canvas = el.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const tick = () => {
+      drawFrame(ctx, frame);
+      frame++;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  return () => html`
+    <canvas width="520" height="200" aria-label="Particle sandbox"></canvas>
+    <output aria-live="off">Frame ${frame}</output>
+  `;
+});
+```
+
+The reconciler keeps the same canvas element and its pixels in place while the text node updates.
+
+<iframe src="/demos/gravity.html" title="Live gravity lab example" width="100%" height="430" loading="lazy" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+
+[Open the standalone gravity app](/demos/gravity.html)
+
+## Sortable, filterable table
+
+**The pattern:** derive rows from a filter string and a sort key, and put `key` on each `<tr>` so re-sorts move nodes instead of rebuilding them.
+
+```js
+let query = "";
+let sortKey = "name";
+
+const visible = [...ROWS]
+  .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
+  .sort((a, b) => a[sortKey].localeCompare(b[sortKey]));
+
+return () => html`
+  <input aria-label="Filter" value=${query}
+    oninput=${(e) => { query = e.currentTarget.value; update(el); }} />
+  <table>
+    ${visible.map((r) => html`<tr key=${r.id}><td>${r.name}</td></tr>`)}
+  </table>
+`;
+```
+
+<iframe src="/demos/compare.html" title="Live comparison table example" width="100%" height="510" loading="lazy" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+
+[Open the standalone compare app](/demos/compare.html)
+
+## Embedding a micro-app safely
+
+**The pattern:** the host page owns the frame; the micro-app owns everything inside it. Give the iframe a title and a narrow `sandbox`, and keep its CSS and JS in the one file.
+
+```html
+<iframe
+  src="/demos/quiz.html"
+  title="Interactive quiz micro-app"
+  loading="lazy"
+  sandbox="allow-scripts allow-forms allow-popups"
+></iframe>
+```
+
+That is how every gallery app on this site is embedded. See [When to use Micro-UI](/docs/when-to-use) for why the split exists.

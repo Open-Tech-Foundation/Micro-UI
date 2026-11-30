@@ -286,6 +286,24 @@ async function main() {
       tabs.visible.some((text) => text.includes("npm i @opentf/micro-ui")),
       `npm panel did not open: ${JSON.stringify(tabs.visible)}`,
     );
+
+    // The recipes page embeds the real standalone demos. Check the built page
+    // actually contains the live examples, not just source-level link text.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/docs/recipes/`,
+    });
+    let frames = 0;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `document.querySelectorAll('iframe[src^="/demos/"]').length`,
+        returnByValue: true,
+      });
+      frames = result.result.value ?? 0;
+      if (frames >= 3) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(frames >= 3, `recipes page embedded ${frames} demo frames`);
+
     // Standalone gallery demos load Micro-UI from the CDN. Drive the quiz to
     // catch runtime/template errors that static source checks cannot see.
     await connection.send("Page.navigate", {
@@ -380,7 +398,7 @@ async function main() {
     assert(weather?.ready === true, "the weather demo did not render its cities");
     assert(weather.place === "Oslo", `weather city was ${weather.place}`);
     assert(weather.before === "9°" && weather.after === "48°", `weather temperature went ${weather.before} → ${weather.after}`);
-    console.log("docs e2e (sidebar, tabs, quiz, weather): 5 passed, 0 failed");
+    console.log("docs e2e (sidebar, tabs, recipes, quiz, weather): 6 passed, 0 failed");
   } finally {
     connection?.close();
     try {
