@@ -9,7 +9,17 @@ export const metadata = {
   openGraph: {
     siteName: "Micro-UI",
     type: "website",
+    locale: "en_US",
+    image: "/og-image.png",
   },
+  twitter: {
+    card: "summary_large_image",
+  },
+  meta: [
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Micro-UI — small apps, shipped fast" },
+  ],
   jsonLd: {
     "@context": "https://schema.org",
     "@type": "Organization",

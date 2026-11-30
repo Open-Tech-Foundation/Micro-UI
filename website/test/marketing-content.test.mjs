@@ -221,6 +221,11 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   expect(config).not.toContain('label: "Live Apps"');
   expect(config).not.toContain('logo: "/favicon.svg"');
   expect(layout).toContain("<SiteFooter />");
+  expect(layout).toContain('image: "/og-image.png"');
+  expect(layout).toContain('locale: "en_US"');
+  expect(layout).toContain('card: "summary_large_image"');
+  expect(layout).toContain('property: "og:image:width"');
+  expect(layout).toContain('property: "og:image:height"');
   expect(layout).toContain('className="skip-link" href="#main-content"');
   expect(layout).toContain('id="main-content"');
   expect(layout).toContain("afwd-shell");
@@ -287,6 +292,15 @@ test("the AFW static build is configured for prerendering", async () => {
   expect(entry).toContain('from "@opentf/afw"');
   expect(entry).toContain("mountApp(");
   expect(entry).toContain("app/global.css");
+});
+
+test("the site ships a PNG social preview image", async () => {
+  const bytes = await file(resolve(siteRoot, "public/og-image.png")).bytes();
+  expect(bytes[0]).toBe(0x89);
+  expect(bytes[1]).toBe(0x50);
+  expect(bytes[2]).toBe(0x4e);
+  expect(bytes[3]).toBe(0x47);
+  expect(bytes.length > 10000).toBe(true);
 });
 
 test("the public shell declares its favicon", async () => {
