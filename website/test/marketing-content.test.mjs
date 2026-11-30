@@ -109,7 +109,10 @@ test("every demo guard defines the tag it checked", async () => {
 test("the Quiz micro-app covers questions, feedback and results", async () => {
   const quiz = await read("public/demos/quiz.html");
 
-  expect(quiz).toContain("Multiple choice");
+  expect(quiz).toContain("5 random questions");
+  expect(quiz).toContain("const BANK = [");
+  expect((quiz.match(/question: "/g) ?? []).length).toBe(20);
+  expect(quiz).toContain("shuffle(BANK).slice(0, TOTAL)");
   expect(quiz).toContain("const choose = (i) =>");
   expect(quiz).toContain("const next = () =>");
   expect(quiz).toContain("const restart = () =>");

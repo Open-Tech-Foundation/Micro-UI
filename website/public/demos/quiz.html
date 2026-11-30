@@ -71,39 +71,40 @@
       // so update(el) swaps only the regions that change; option rows are
       // keyed and the score is derived from the answers collected so far.
       define("x-quiz-app", (el) => {
-        const QUESTIONS = [
-          {
-            question: "Which DOM API creates a brand-new element?",
-            options: ["document.createElement(...)", "document.newElement(...)", "Element.make(...)", "window.addElement(...)"],
-            answer: 0,
-            explanation: "createElement is the standard factory; the others don't exist in the DOM.",
-          },
-          {
-            question: "What does a keyed list preserve when rows reorder?",
-            options: ["Only the text", "Node identity, focus and input state", "Just the CSS classes", "Nothing at all"],
-            answer: 1,
-            explanation: "Keys let the reconciler move existing nodes instead of rebuilding the list.",
-          },
-          {
-            question: "What happens to interpolated values in Micro-UI templates?",
-            options: ["They become HTML", "They stay text by default", "They are ignored", "They need a compiler"],
-            answer: 1,
-            explanation: "Values are interpolated as text, so generated content can't inject markup.",
-          },
-          {
-            question: "Which callback runs when a custom element enters the document?",
-            options: ["onconnect", "connectedCallback", "onmount", "DOMContentLoaded"],
-            answer: 1,
-            explanation: "connectedCallback is the platform lifecycle hook for custom elements.",
-          },
-          {
-            question: "What does fine-grained reactivity bind updates to?",
-            options: ["The whole page", "The DOM nodes that read changed state", "Only the root element", "A virtual DOM tree"],
-            answer: 1,
-            explanation: "Signals rerun just the bindings that depend on the state that changed.",
-          },
+        const BANK = [
+          { question: "Which is the largest ocean on Earth?", options: ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"], answer: 2 },
+          { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
+          { question: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Perth", "Canberra"], answer: 3 },
+          { question: "Which is the largest continent in the world?", options: ["Africa", "Asia", "Europe", "North America"], answer: 1 },
+          { question: "Who is credited with inventing the telephone?", options: ["Thomas Edison", "Alexander Graham Bell", "Nikola Tesla", "Isaac Newton"], answer: 1 },
+          { question: "What is the chemical symbol for gold?", options: ["Ag", "Go", "Au", "Gd"], answer: 2 },
+          { question: "Which river is traditionally regarded as the longest in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: 1 },
+          { question: "How many bones are there in an average adult human body?", options: ["196", "206", "216", "226"], answer: 1 },
+          { question: "Which country is known as the Land of the Rising Sun?", options: ["China", "Thailand", "Japan", "South Korea"], answer: 2 },
+          { question: "Who was the first person to walk on the Moon?", options: ["Yuri Gagarin", "Buzz Aldrin", "Neil Armstrong", "Michael Collins"], answer: 2 },
+          { question: "Which gas do plants primarily absorb during photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: 2 },
+          { question: "What is the smallest prime number?", options: ["0", "1", "2", "3"], answer: 2 },
+          { question: "Which is the largest desert in the world?", options: ["Sahara Desert", "Gobi Desert", "Arabian Desert", "Antarctic Desert"], answer: 3 },
+          { question: "What is the currency of Japan?", options: ["Yuan", "Yen", "Won", "Ringgit"], answer: 1 },
+          { question: "Which organ pumps blood throughout the human body?", options: ["Brain", "Liver", "Heart", "Lungs"], answer: 2 },
+          { question: "Who wrote Romeo and Juliet?", options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"], answer: 1 },
+          { question: "Which planet is famous for its prominent ring system?", options: ["Mars", "Venus", "Saturn", "Mercury"], answer: 2 },
+          { question: "What is the hardest naturally occurring substance?", options: ["Quartz", "Iron", "Diamond", "Granite"], answer: 2 },
+          { question: "Which is the largest mammal in the world?", options: ["African Elephant", "Blue Whale", "Giraffe", "Great White Shark"], answer: 1 },
+          { question: "In which year did India gain independence?", options: ["1942", "1945", "1947", "1950"], answer: 2 },
         ];
-        const TOTAL = QUESTIONS.length;
+        const TOTAL = 5;
+
+        // Draw five unique questions from the bank; restart draws a fresh set.
+        const shuffle = (items) => {
+          const out = [...items];
+          for (let i = out.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          return out;
+        };
+        let deck = shuffle(BANK).slice(0, TOTAL);
 
         let index = 0;
         let selected = null;
@@ -113,9 +114,10 @@
         const choose = (i) => {
           if (selected !== null) return;
           selected = i;
-          const correct = i === QUESTIONS[index].answer;
+          const current = deck[index];
+          const correct = i === current.answer;
           if (correct) score += 1;
-          answers = [...answers, { question: QUESTIONS[index].question, chosen: i, correct }];
+          answers = [...answers, { question: current.question, answer: current.options[current.answer], correct }];
           update(el);
         };
         const next = () => {
@@ -125,6 +127,7 @@
           update(el);
         };
         const restart = () => {
+          deck = shuffle(BANK).slice(0, TOTAL);
           index = 0;
           selected = null;
           score = 0;
@@ -134,7 +137,7 @@
 
         return () => {
           const done = index >= TOTAL;
-          const current = done ? null : QUESTIONS[index];
+          const current = done ? null : deck[index];
           const progress = Math.round(((done ? TOTAL : index + (selected === null ? 0 : 1)) / TOTAL) * 100);
           const percent = Math.round((score / TOTAL) * 100);
           const grade = percent === 100 ? "Perfect run — every answer landed." : percent >= 80 ? "Sharp. You know your way around the platform." : percent >= 60 ? "Solid effort — a couple to revisit." : "Keep going — the review below is the useful part.";
@@ -142,7 +145,7 @@
           return html`
             <section class="quiz-card" aria-label="Interactive quiz micro-app">
               <div class="quiz-top">
-                <div><span class="quiz-kicker">Multiple choice · instant feedback</span><h3>Quick quiz</h3></div>
+                <div><span class="quiz-kicker">5 random questions · instant feedback</span><h3>General knowledge</h3>
                 <span class="quiz-count">${done ? TOTAL : index + 1} / ${TOTAL}</span>
               </div>
               <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${progress}>
@@ -157,7 +160,7 @@
                         ${answers.map((a, i) => html`
                           <li key=${i} class=${a.correct ? "" : "miss"}>
                             <span>${i + 1}. ${a.question}</span>
-                            <strong>${a.correct ? "✓ Correct" : "✕ Missed"}</strong>
+                            <strong>${a.correct ? "✓ Correct" : `✕ ${a.answer}`}</strong>
                           </li>
                         `)}
                       </ul>
@@ -193,7 +196,7 @@
                       : html`
                           <div class=${`quiz-feedback ${selected === current.answer ? "good" : "bad"}`} role="status">
                             <strong>${selected === current.answer ? "Correct" : "Not quite"}</strong>
-                            <span>${current.explanation}</span>
+                            <span>${selected === current.answer ? `Nice — that's the answer: ${current.options[current.answer]}.` : `The answer was ${current.options[current.answer]}.`}</span>
                             <button type="button" onclick=${next}>${index === TOTAL - 1 ? "See results" : "Next question"}</button>
                           </div>
                         `}
