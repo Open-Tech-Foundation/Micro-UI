@@ -23,6 +23,11 @@ dir = "website"
 run = "esdev build"
 dir = "website"
 
+# Cloudflare Workers Builds entry point: installs esdev/pnpm on a fresh host
+# and builds website/ with the site's own frozen lockfile (scripts/build-site.sh).
+[tasks."website:build:cf"]
+run = "bash scripts/build-site.sh"
+
 # ------------------------------------------------------------------ build
 [tasks.build]
 deps = ["build:types", "build:js", "build:js:min", "build:css", "build:css:min", "build:css:parts", "build:readme"]
