@@ -14,6 +14,7 @@ const apps = [
   ["poll", ["poll-track", "castVote", "x-poll-board"]],
   ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
   ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
+  ["quiz", ["quiz-progress", "choose", "quiz-results", "x-quiz-app"]],
 ];
 
 test("the marketing homepage presents Micro-UI and the live app", async () => {
@@ -55,23 +56,27 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).not.toContain("/demos/map.html");
   expect(showcase).toContain("Compare");
   expect(showcase).toContain("07 / Compare");
+  expect(showcase).toContain("Interactive Quiz");
+  expect(showcase).toContain("08 / Interactive Quiz");
   expect(showcase).toContain("os-window");
   expect(showcase).toContain("os-window-title");
   expect(showcase).not.toContain("Easing lab");
   expect(showcase).not.toContain("Focus timer");
   // Every gallery app is a standalone file in a sandboxed iframe.
-  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "compare"]) {
+  for (const name of ["kanban", "sketchpad", "gradient", "gravity", "poll", "snake", "compare", "quiz"]) {
     expect(showcase).toContain(`/demos/${name}.html`);
   }
   expect(showcase).toContain('sandbox="allow-scripts allow-forms allow-popups"');
   expect(showcase).toContain("demo-frame");
-  expect(page).toContain("Seven small apps");
-  expect(page).not.toContain("Eight small apps");
+  expect(page).toContain("Eight small apps");
+  expect(page).not.toContain("Seven small apps");
   expect(styles).toContain(".os-window-bar");
   expect(styles).toContain(".micro-app-card--physics");
   expect(styles).toContain(".micro-app-card--poll");
   expect(styles).toContain(".micro-app-card--snake");
   expect(styles).toContain(".micro-app-card--compare");
+  expect(styles).toContain(".micro-app-card--quiz");
+  expect(styles).toContain(".demo-frame--quiz");
   expect(styles).toContain(".micro-app-card--kanban");
   expect(styles).toContain(".demo-frame");
   expect(styles).toContain(".demo-frame--kanban");
@@ -99,6 +104,21 @@ test("every demo guard defines the tag it checked", async () => {
   const defines = [...showcase.matchAll(/define\(DEMO_TAGS\[(\d+)\]/g)].map((m) => m[1]);
   expect(guards.length).toBe(defines.length);
   expect(JSON.stringify(guards)).toBe(JSON.stringify(defines));
+});
+
+test("the Quiz micro-app covers questions, feedback and results", async () => {
+  const quiz = await read("public/demos/quiz.html");
+
+  expect(quiz).toContain("Multiple choice");
+  expect(quiz).toContain("const choose = (i) =>");
+  expect(quiz).toContain("const next = () =>");
+  expect(quiz).toContain("const restart = () =>");
+  expect(quiz).toContain("quiz-prompt");
+  expect(quiz).toContain("quiz-feedback");
+  expect(quiz).toContain("quiz-results");
+  expect(quiz).toContain("quiz-score");
+  expect(quiz).toContain("Try again");
+  expect(quiz).toContain("Keyed options · conditional views · derived score.");
 });
 
 test("the Compare micro-app uses a light palette", async () => {

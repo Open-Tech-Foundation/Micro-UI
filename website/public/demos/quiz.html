@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive quiz — Micro-UI micro-app</title>
+    <style>
+      /* Self-contained: this file ships its own styles and logic, and runs
+         inside an iframe on the landing page. Nothing is shared with the
+         site shell — no site stylesheet, no framework. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        color: #1e293b;
+        background: #f8faff;
+        font-family: "Manrope", system-ui, sans-serif;
+      }
+      button { font: inherit; }
+      .quiz-card { padding: 27px; }
+      .quiz-top { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+      .quiz-kicker { color: #4f46e5; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .quiz-card h3 { margin: 6px 0 0; font-size: 25px; letter-spacing: -.05em; color: #0f172a; }
+      .quiz-count { padding-top: 4px; color: #64748b; font: 10px "DM Mono", ui-monospace, monospace; white-space: nowrap; }
+      .quiz-progress { height: 8px; margin-top: 16px; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+      .quiz-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a5b4fc); transition: width .3s ease; }
+      .quiz-prompt { margin: 22px 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+      .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .quiz-option { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 12px; border: 1px solid #dbe2ec; border-radius: 10px; color: #1e293b; background: #ffffff; font-size: 12px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; }
+      .quiz-option:hover:not([disabled]) { border-color: #818cf8; transform: translateY(-1px); }
+      .quiz-option:active:not([disabled]) { transform: scale(.99); }
+      .quiz-option:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+      .quiz-option[disabled] { cursor: default; }
+      .quiz-letter { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 auto; border-radius: 6px; color: #4338ca; background: #eef2ff; font: 700 10px "DM Mono", ui-monospace, monospace; }
+      .quiz-option.correct { border-color: #16a34a; background: #f0fdf4; }
+      .quiz-option.correct .quiz-letter { color: #15803d; background: #dcfce7; }
+      .quiz-option.wrong { border-color: #dc2626; background: #fef2f2; }
+      .quiz-option.wrong .quiz-letter { color: #b91c1c; background: #fee2e2; }
+      .quiz-mark { margin-left: auto; color: #15803d; font-size: 13px; font-weight: 800; }
+      .quiz-feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding: 11px 13px; border-left: 3px solid #16a34a; border-radius: 0 8px 8px 0; background: #f0fdf4; font-size: 12px; }
+      .quiz-feedback.bad { border-left-color: #dc2626; background: #fef2f2; }
+      .quiz-feedback strong { color: #15803d; }
+      .quiz-feedback.bad strong { color: #b91c1c; }
+      .quiz-feedback > span { flex: 1; min-width: 180px; color: #475569; line-height: 1.5; }
+      .quiz-feedback button { padding: 7px 12px; border: 0; border-radius: 7px; color: #fff; background: #4f46e5; font-size: 11px; font-weight: 700; cursor: pointer; }
+      .quiz-feedback button:hover { background: #4338ca; }
+      .quiz-hint { margin: 16px 0 0; color: #94a3b8; font: 10px "DM Mono", ui-monospace, monospace; }
+      .quiz-results { margin-top: 22px; }
+      .quiz-score { font-size: 46px; font-weight: 800; letter-spacing: -.06em; color: #4338ca; }
+      .quiz-grade { margin: 2px 0 14px; color: #475569; font-size: 13px; }
+      .quiz-review { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: 165px; overflow: auto; }
+      .quiz-review li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 11px; }
+      .quiz-review li span { min-width: 0; overflow: hidden; color: #475569; text-overflow: ellipsis; white-space: nowrap; }
+      .quiz-review li strong { flex-shrink: 0; color: #15803d; font: 700 10px "DM Mono", ui-monospace, monospace; }
+      .quiz-review li.miss strong { color: #b91c1c; }
+      .quiz-results button { margin-top: 14px; padding: 9px 14px; border: 0; border-radius: 8px; color: #fff; background: #4f46e5; font-size: 11px; font-weight: 700; cursor: pointer; }
+      .quiz-results button:hover { background: #4338ca; }
+      .quiz-caption { margin: 16px 0 0; color: #94a3b8; font: 10px/1.5 "DM Mono", ui-monospace, monospace; }
+      @media (max-width: 480px) {
+        .quiz-card { padding: 19px; }
+        .quiz-options { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { define, html, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
+
+      // Interactive quiz: a question view, an answer-feedback view and a
+      // results view. The whole UI is one render function over plain state,
+      // so update(el) swaps only the regions that change; option rows are
+      // keyed and the score is derived from the answers collected so far.
+      define("x-quiz-app", (el) => {
+        const QUESTIONS = [
+          {
+            question: "Which DOM API creates a brand-new element?",
+            options: ["document.createElement(...)", "document.newElement(...)", "Element.make(...)", "window.addElement(...)"],
+            answer: 0,
+            explanation: "createElement is the standard factory; the others don't exist in the DOM.",
+          },
+          {
+            question: "What does a keyed list preserve when rows reorder?",
+            options: ["Only the text", "Node identity, focus and input state", "Just the CSS classes", "Nothing at all"],
+            answer: 1,
+            explanation: "Keys let the reconciler move existing nodes instead of rebuilding the list.",
+          },
+          {
+            question: "What happens to interpolated values in Micro-UI templates?",
+            options: ["They become HTML", "They stay text by default", "They are ignored", "They need a compiler"],
+            answer: 1,
+            explanation: "Values are interpolated as text, so generated content can't inject markup.",
+          },
+          {
+            question: "Which callback runs when a custom element enters the document?",
+            options: ["onconnect", "connectedCallback", "onmount", "DOMContentLoaded"],
+            answer: 1,
+            explanation: "connectedCallback is the platform lifecycle hook for custom elements.",
+          },
+          {
+            question: "What does fine-grained reactivity bind updates to?",
+            options: ["The whole page", "The DOM nodes that read changed state", "Only the root element", "A virtual DOM tree"],
+            answer: 1,
+            explanation: "Signals rerun just the bindings that depend on the state that changed.",
+          },
+        ];
+        const TOTAL = QUESTIONS.length;
+
+        let index = 0;
+        let selected = null;
+        let score = 0;
+        let answers = [];
+
+        const choose = (i) => {
+          if (selected !== null) return;
+          selected = i;
+          const correct = i === QUESTIONS[index].answer;
+          if (correct) score += 1;
+          answers = [...answers, { question: QUESTIONS[index].question, chosen: i, correct }];
+          update(el);
+        };
+        const next = () => {
+          if (selected === null) return;
+          index += 1;
+          selected = null;
+          update(el);
+        };
+        const restart = () => {
+          index = 0;
+          selected = null;
+          score = 0;
+          answers = [];
+          update(el);
+        };
+
+        return () => {
+          const done = index >= TOTAL;
+          const current = done ? null : QUESTIONS[index];
+          const progress = Math.round(((done ? TOTAL : index + (selected === null ? 0 : 1)) / TOTAL) * 100);
+          const percent = Math.round((score / TOTAL) * 100);
+          const grade = percent === 100 ? "Perfect run — every answer landed." : percent >= 80 ? "Sharp. You know your way around the platform." : percent >= 60 ? "Solid effort — a couple to revisit." : "Keep going — the review below is the useful part.";
+
+          return html`
+            <section class="quiz-card" aria-label="Interactive quiz micro-app">
+              <div class="quiz-top">
+                <div><span class="quiz-kicker">Multiple choice · instant feedback</span><h3>Quick quiz</h3></div>
+                <span class="quiz-count">${done ? TOTAL : index + 1} / ${TOTAL}</span>
+              </div>
+              <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${progress}>
+                <span style=${`width:${progress}%`} />
+              </div>
+              ${done
+                ? html`
+                    <div class="quiz-results">
+                      <div class="quiz-score">${score}/${TOTAL}</div>
+                      <p class="quiz-grade">${grade}</p>
+                      <ul class="quiz-review">
+                        ${answers.map((a, i) => html`
+                          <li key=${i} class=${a.correct ? "" : "miss"}>
+                            <span>${i + 1}. ${a.question}</span>
+                            <strong>${a.correct ? "✓ Correct" : "✕ Missed"}</strong>
+                          </li>
+                        `)}
+                      </ul>
+                      <button type="button" onclick=${restart}>Try again</button>
+                    </div>
+                  `
+                : html`
+                    <p class="quiz-prompt">${current.question}</p>
+                    <div class="quiz-options">
+                      ${current.options.map((option, i) => {
+                        const chosen = selected === i;
+                        const right = i === current.answer;
+                        const revealed = selected !== null;
+                        const state = !revealed ? "" : right ? " correct" : chosen ? " wrong" : "";
+                        return html`
+                          <button
+                            type="button"
+                            key=${i}
+                            class=${`quiz-option${state}`}
+                            aria-pressed=${chosen ? "true" : "false"}
+                            disabled=${revealed ? "" : undefined}
+                            onclick=${() => choose(i)}
+                          >
+                            <span class="quiz-letter">${String.fromCharCode(65 + i)}</span>
+                            <span>${option}</span>
+                            ${revealed && right ? html`<span class="quiz-mark" aria-hidden="true">✓</span>` : null}
+                          </button>
+                        `;
+                      })}
+                    </div>
+                    ${selected === null
+                      ? html`<p class="quiz-hint">Pick an answer to reveal the result.</p>`
+                      : html`
+                          <div class=${`quiz-feedback ${selected === current.answer ? "good" : "bad"}`} role="status">
+                            <strong>${selected === current.answer ? "Correct" : "Not quite"}</strong>
+                            <span>${current.explanation}</span>
+                            <button type="button" onclick=${next}>${index === TOTAL - 1 ? "See results" : "Next question"}</button>
+                          </div>
+                        `}
+                  `}
+              <p class="quiz-caption">Keyed options · conditional views · derived score.</p>
+            </section>
+          `;
+        };
+      });
+
+      mount(document.getElementById("app"), "x-quiz-app");
+    </script>
+  </body>
+</html>

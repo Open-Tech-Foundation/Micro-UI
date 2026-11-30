@@ -208,6 +208,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 .micro-app-card--poll { background: #f4f1ff; border-color: #d5ccf5; }
 .micro-app-card--snake { background: #edfaf0; border-color: #bfe6c9; }
 .micro-app-card--compare { background: #fbf0fb; border-color: #e3c2ec; }
+.micro-app-card--quiz { background: #f2f5ff; border-color: #cdd7f5; }
 
 
 
@@ -221,6 +222,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 .demo-frame--poll { height: 530px; }
 .demo-frame--snake { height: 420px; }
 .demo-frame--compare { height: 510px; }
+.demo-frame--quiz { height: 520px; }
 
 /* The official docs theme toggles its semantic tokens; map the marketing layer to them too. */
 :root[data-theme="dark"] .section--muted { background: #0b1220; }
@@ -235,6 +237,7 @@ h1 em, h2 em { color: var(--orange); font-style: normal; }
 :root[data-theme="dark"] .micro-app-card--poll { background: #191530; border-color: #3a3263; }
 :root[data-theme="dark"] .micro-app-card--snake { background: #0f1f14; border-color: #245232; }
 :root[data-theme="dark"] .micro-app-card--compare { background: #211423; border-color: #55305e; }
+:root[data-theme="dark"] .micro-app-card--quiz { background: #111a33; border-color: #2c3d6b; }
 
 /* Documentation */
 .docs-content { min-width: 0; }.docs-content > h1 { max-width: 680px; margin: 18px 0 19px; font-size: clamp(44px, 6vw, 67px); }.docs-lede { max-width: 640px; margin-bottom: 24px; color: var(--muted); font-size: 17px; line-height: 1.7; }.docs-meta-row { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font: 10px var(--mono); }.docs-meta-row span { padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }

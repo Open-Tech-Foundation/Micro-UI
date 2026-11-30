@@ -286,7 +286,39 @@ async function main() {
       tabs.visible.some((text) => text.includes("npm i @opentf/micro-ui")),
       `npm panel did not open: ${JSON.stringify(tabs.visible)}`,
     );
-    console.log("docs e2e (sidebar pinned, AFW tabs interactive): 2 passed, 0 failed");
+    // Standalone gallery demos load Micro-UI from the CDN. Drive the quiz to
+    // catch runtime/template errors that static source checks cannot see.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/demos/quiz.html`,
+    });
+    let quiz;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `(async () => {
+          const options = [...document.querySelectorAll(".quiz-option")];
+          if (options.length !== 4) return { ready: false };
+          options[0].click();
+          await new Promise((r) => setTimeout(r, 50));
+          const feedback = document.querySelector(".quiz-feedback")?.textContent ?? "";
+          document.querySelector(".quiz-feedback button")?.click();
+          await new Promise((r) => setTimeout(r, 50));
+          return {
+            ready: true,
+            feedback,
+            count: document.querySelector(".quiz-count")?.textContent.trim(),
+          };
+        })()`,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      quiz = result.result.value;
+      if (quiz?.ready && quiz.feedback.includes("Correct") && quiz.count?.includes("2 / 5")) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(quiz?.ready === true, "the quiz demo did not render its options");
+    assert(quiz.feedback.includes("Correct"), `quiz feedback was ${quiz.feedback}`);
+    assert(quiz.count?.includes("2 / 5"), `quiz progress was ${quiz.count}`);
+    console.log("docs e2e (sidebar pinned, AFW tabs, quiz flow): 3 passed, 0 failed");
   } finally {
     connection?.close();
     try {

@@ -168,6 +168,19 @@ export default function MicroAppsGallery() {
         </AppWindow>
         <div className="micro-app-caption"><strong>07 / Compare</strong><span>Sortable · filter · keyed rows</span></div>
       </article>
+      <article className="micro-app-card micro-app-card--wide micro-app-card--quiz">
+        <AppWindow title="Quiz">
+          <iframe
+            className="demo-frame demo-frame--quiz"
+            src="/demos/quiz.html"
+            title="Interactive quiz micro-app"
+            loading="lazy"
+            sandbox="allow-scripts allow-forms allow-popups"
+            allow="clipboard-write"
+          />
+        </AppWindow>
+        <div className="micro-app-caption"><strong>08 / Interactive Quiz</strong><span>Conditional views · scoring</span></div>
+      </article>
     </div>
   );
 }
