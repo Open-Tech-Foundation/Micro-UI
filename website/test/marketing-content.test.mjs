@@ -30,6 +30,8 @@ test("the marketing homepage presents Micro-UI and the live app", async () => {
   expect(showcase).toContain('const MICRO_UI_CDN = "https://esm.sh/@opentf/micro-ui?min";');
   expect(showcase).toContain("await import(MICRO_UI_CDN)");
   expect(showcase).toContain("x-micro-ui-hero-preview");
+  expect(page).not.toContain('role="img" aria-label="Micro-UI build queue micro-app preview"');
+  expect(page).toContain('aria-hidden="true"');
   expect(showcase).not.toContain("x-micro-ui-kanban");
   expect(showcase).not.toContain("x-micro-ui-canvas-pad");
   expect(showcase).not.toContain("x-micro-ui-gradient-mixer");
@@ -119,6 +121,7 @@ test("the Weather micro-app uses preset cities and a unit toggle", async () => {
   expect(weather).toContain("weather-hours");
   expect(weather).toContain("weather-days");
   expect(weather).toContain("Preset city data · unit toggle · keyed forecast rows.");
+  expect(weather).toContain("#4f647c");
   expect(weather).not.toContain("fetch(");
 });
 
@@ -142,6 +145,7 @@ test("the Quiz micro-app covers questions, feedback and results", async () => {
   expect(quiz).toContain("quiz-score");
   expect(quiz).toContain("Try again");
   expect(quiz).toContain("Keyed options · conditional views · derived score.");
+  expect(quiz).toContain("#5b6b80");
 });
 
 test("the Compare micro-app uses a light palette", async () => {
@@ -149,6 +153,7 @@ test("the Compare micro-app uses a light palette", async () => {
   expect(compare).toContain("background: #fffafc");
   expect(compare).toContain("color: #1f2430");
   expect(compare).toContain("background: #f7f1f9");
+  expect(compare).toContain("#4b5563");
   expect(compare).not.toContain("background: #1d2229");
 });
 
@@ -211,6 +216,8 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   expect(config).not.toContain('label: "Live Apps"');
   expect(config).not.toContain('logo: "/favicon.svg"');
   expect(layout).toContain("<SiteFooter />");
+  expect(layout).toContain('className="skip-link" href="#main-content"');
+  expect(layout).toContain('id="main-content"');
   expect(layout).toContain("afwd-shell");
   expect(layout).not.toContain("Last updated on September 9, 2026");
   expect(config).toContain('from "@opentf/afw-docs/config"');
@@ -233,6 +240,10 @@ test("the footer matches the shared OTF org-site chrome", async () => {
   expect(badge).toContain('const AFW_SITE = "https://afw.opentechf.org"');
   expect(badge).toContain('aria-label="Built with AFW"');
   expect(badge).toContain("site-footer-badge-mark");
+  expect(styles).toContain(".skip-link:focus");
+  expect(styles).toContain("--orange: #c2410c");
+  expect(styles).toContain("--muted: #5f6670");
+  expect(styles).toContain(".site-footer-badge-accent { color: #a85700; }");
   expect(styles).toContain(".site-footer-center");
   expect(styles).toContain(".site-footer-policy-link");
   expect(styles).toContain(".site-footer-bottomline");

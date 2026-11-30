@@ -26,9 +26,10 @@ export const metadata = {
 export default function WebsiteLayout({ children }) {
   return (
     <div className="afwd-shell site-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar config={config.docs} />
 
-      <main className="afwd-shell-body">{children}</main>
+      <main id="main-content" className="afwd-shell-body">{children}</main>
 
       <SiteFooter />
     </div>
