@@ -144,6 +144,8 @@ test("the Quiz micro-app covers questions, feedback and results", async () => {
   expect(quiz).toContain("quiz-results");
   expect(quiz).toContain("quiz-score");
   expect(quiz).toContain("quiz-ring");
+  expect(quiz).toContain('quiz-layout${done ? " is-done" : ""}');
+  expect(quiz).toContain("? null");
   expect(quiz).toContain("conic-gradient");
   expect(quiz).not.toContain("quiz-progress");
   expect(quiz).not.toContain("quiz-side-meta");

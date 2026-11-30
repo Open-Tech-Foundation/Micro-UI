@@ -321,6 +321,31 @@ async function main() {
     assert(quiz.stacked === true, "the quiz header wrapped the question and options");
     assert(quiz.feedback.toLowerCase().includes("answer"), `quiz feedback was ${quiz.feedback}`);
     assert(quiz.count?.includes("2/5"), `quiz progress was ${quiz.count}`);
+
+    // Finish the remaining questions: the progress ring must disappear and
+    // the results view should take the full width.
+    const finished = await connection.send("Runtime.evaluate", {
+      expression: `(async () => {
+        for (let i = 0; i < 4; i += 1) {
+          document.querySelector(".quiz-option")?.click();
+          await new Promise((r) => setTimeout(r, 50));
+          document.querySelector(".quiz-feedback button")?.click();
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        return {
+          results: !!document.querySelector(".quiz-results"),
+          ring: !!document.querySelector(".quiz-ring"),
+          done: document.querySelector(".quiz-layout")?.classList.contains("is-done"),
+        };
+      })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    const results = finished.result.value;
+    assert(results.results === true, "the quiz results screen did not render");
+    assert(results.ring === false, "the progress ring stayed visible on results");
+    assert(results.done === true, "the results layout did not expand to full width");
+
     // Weather uses preset data, so the e2e can switch cities and units without
     // depending on a live forecast API.
     await connection.send("Page.navigate", {
@@ -355,7 +380,7 @@ async function main() {
     assert(weather?.ready === true, "the weather demo did not render its cities");
     assert(weather.place === "Oslo", `weather city was ${weather.place}`);
     assert(weather.before === "9°" && weather.after === "48°", `weather temperature went ${weather.before} → ${weather.after}`);
-    console.log("docs e2e (sidebar, tabs, quiz, weather): 4 passed, 0 failed");
+    console.log("docs e2e (sidebar, tabs, quiz, weather): 5 passed, 0 failed");
   } finally {
     connection?.close();
     try {

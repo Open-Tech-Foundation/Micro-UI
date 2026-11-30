@@ -18,6 +18,7 @@
       button { font: inherit; }
       .quiz-card { padding: 27px; }
       .quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 22px; align-items: stretch; }
+      .quiz-layout.is-done { grid-template-columns: 1fr; }
       .quiz-main { min-width: 0; }
       .quiz-top { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
       .quiz-kicker { color: #4f46e5; font: 500 10px "DM Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
@@ -150,7 +151,7 @@
 
           return html`
             <section class="quiz-card" aria-label="Interactive quiz micro-app">
-              <div class="quiz-layout">
+              <div class=${`quiz-layout${done ? " is-done" : ""}`}>
                 <div class="quiz-main">
                   <div class="quiz-top">
                     <div><span class="quiz-kicker">5 random questions · instant feedback</span><h3>Challenging quiz</h3></div>
@@ -207,13 +208,17 @@
                       `}
                   <p class="quiz-caption">Keyed options · conditional views · derived score.</p>
                 </div>
-                <aside class="quiz-side" aria-label="Quiz progress">
-                  <div class="quiz-ring" role="img" aria-label=${`${progress}% complete`} style=${`--p:${progress * 3.6}deg`}>
-                    <div class="quiz-ring-inner">
-                      <strong>${done ? TOTAL : index + 1}/${TOTAL}</strong>
-                    </div>
-                  </div>
-                </aside>
+                ${done
+                  ? null
+                  : html`
+                      <aside class="quiz-side" aria-label="Quiz progress">
+                        <div class="quiz-ring" role="img" aria-label=${`${progress}% complete`} style=${`--p:${progress * 3.6}deg`}>
+                          <div class="quiz-ring-inner">
+                            <strong>${index + 1}/${TOTAL}</strong>
+                          </div>
+                        </div>
+                      </aside>
+                    `}
               </div>
             </section>
           `;
