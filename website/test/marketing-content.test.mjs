@@ -110,6 +110,7 @@ test("the Quiz micro-app covers questions, feedback and results", async () => {
   const quiz = await read("public/demos/quiz.html");
 
   expect(quiz).toContain("5 random questions");
+  expect(quiz).toContain('<h3>Challenging quiz</h3></div>');
   expect(quiz).toContain("const BANK = [");
   expect((quiz.match(/question: "/g) ?? []).length).toBe(20);
   expect(quiz).toContain("Event horizon");

@@ -302,20 +302,23 @@ async function main() {
           const feedback = document.querySelector(".quiz-feedback")?.textContent ?? "";
           document.querySelector(".quiz-feedback button")?.click();
           await new Promise((r) => setTimeout(r, 50));
+          const top = document.querySelector(".quiz-top");
           return {
             ready: true,
             feedback,
             count: document.querySelector(".quiz-count")?.textContent.trim(),
+            stacked: top && !top.contains(document.querySelector(".quiz-prompt")),
           };
         })()`,
         awaitPromise: true,
         returnByValue: true,
       });
       quiz = result.result.value;
-      if (quiz?.ready && quiz.feedback.toLowerCase().includes("answer") && quiz.count?.includes("2 / 5")) break;
+      if (quiz?.ready && quiz.stacked && quiz.feedback.toLowerCase().includes("answer") && quiz.count?.includes("2 / 5")) break;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert(quiz?.ready === true, "the quiz demo did not render its options");
+    assert(quiz.stacked === true, "the quiz header wrapped the question and options");
     assert(quiz.feedback.toLowerCase().includes("answer"), `quiz feedback was ${quiz.feedback}`);
     assert(quiz.count?.includes("2 / 5"), `quiz progress was ${quiz.count}`);
     console.log("docs e2e (sidebar pinned, AFW tabs, quiz flow): 3 passed, 0 failed");
