@@ -43,10 +43,10 @@
     <script type="module">
       import { define, html, onReady, update, mount } from "https://esm.sh/@opentf/micro-ui?min";
 
-      // Map explorer: slippy OSM tiles on canvas + markers + search.
+      // Map explorer: slippy map tiles on canvas + markers + pins.
       // Zero dependencies besides the Micro-UI runtime. The canvas draws
-      // raster tiles from the public OpenStreetMap tile server with the
-      // standard slippy-map math, markers are projected imperatively, and
+      // raster tiles (OSM first, then Carto and OpenTopoMap fallbacks) with
+      // the standard slippy-map math, markers are projected imperatively, and
       // update(el) only re-renders the HUD — the reconciler keeps the
       // canvas element (and its pixels) in place.
       define("x-map-explorer", (el) => {
@@ -90,22 +90,66 @@
           return { lat: clampLat(lat), lon: wrapLon(lon) };
         };
 
+        // Tile providers in fallback order. OSM first; if its tiles are
+        // blocked on the viewer's network, Carto's OSM-based tiles take over,
+        // then OpenTopoMap. Each tile walks the chain on error, and the first
+        // provider that serves a tile becomes preferred so later tiles go
+        // straight there instead of failing through the chain every time.
+        const SUBS = ["a", "b", "c", "d"];
+        const PROVIDERS = [
+          {
+            id: "osm",
+            credit: "OpenStreetMap",
+            url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+          },
+          {
+            id: "carto",
+            credit: "CARTO",
+            url: (z, x, y) =>
+              `https://${SUBS[(x + y) % SUBS.length]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,
+          },
+          {
+            id: "topo",
+            credit: "OpenTopoMap",
+            url: (z, x, y) => `https://${SUBS[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,
+          },
+        ];
+
         const tileCache = new Map();
-        const tileUrl = (x, y) => `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
+        const usedProviders = new Set([0]);
+        let preferred = 0;
+        // OSM data underlies every provider, so its linked credit stays put;
+        // fallback names are appended once they actually serve a tile.
+        const extraCredit = () =>
+          [...usedProviders].filter((i) => i > 0).map((i) => ` © ${PROVIDERS[i].credit}`).join("");
         const getTile = (x, y, redraw) => {
           const n = scale();
           const nx = ((x % n) + n) % n;
           if (y < 0 || y >= n) return null;
           const key = `${zoom}/${nx}/${y}`;
           if (!tileCache.has(key)) {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => redraw();
-            img.onerror = () => redraw();
-            img.src = tileUrl(nx, y);
-            tileCache.set(key, img);
+            const entry = { img: new Image(), attempt: preferred };
+            entry.img.crossOrigin = "anonymous";
+            entry.img.onload = () => {
+              if (entry.attempt < preferred) preferred = entry.attempt;
+              if (!usedProviders.has(entry.attempt)) {
+                usedProviders.add(entry.attempt);
+                update(el);
+              }
+              redraw();
+            };
+            entry.img.onerror = () => {
+              entry.attempt += 1;
+              if (entry.attempt < PROVIDERS.length) {
+                entry.img.src = PROVIDERS[entry.attempt].url(zoom, nx, y);
+              } else {
+                redraw();
+              }
+            };
+            entry.img.src = PROVIDERS[entry.attempt].url(zoom, nx, y);
+            tileCache.set(key, entry);
           }
-          return tileCache.get(key);
+          return tileCache.get(key).img;
         };
 
         const draw = () => {
@@ -301,7 +345,7 @@
                   </button>
                 `)}
               </div>
-              <p class="map-caption">Drag to pan · click the map to drop a pin · tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
+              <p class="map-caption">Drag to pan · click the map to drop a pin · tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>${extraCredit()}.</p>
             </section>
           `;
         };

@@ -1,5 +1,5 @@
 {
-  // Cloudflare Workers static-assets deploy for the tsr docs site.
+  // Cloudflare Workers static-assets deploy for the AFW docs site.
   // Only the built site (./dist) is uploaded — NOT the whole folder, so
   // node_modules (workerd's 122 MiB binary) is never sent to the 25 MiB cap.
   "name": "micro-ui",

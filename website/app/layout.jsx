@@ -1,5 +1,5 @@
-import { Navbar } from "@opentf/web-docs";
-import config from "../otfw.config.js";
+import { Navbar } from "@opentf/afw-docs";
+import config from "../afw.config.js";
 
 export const metadata = {
   titleTemplate: "%s — Micro-UI",
@@ -9,6 +9,17 @@ export const metadata = {
     siteName: "Micro-UI",
     type: "website",
   },
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Open Tech Foundation",
+    url: "https://micro-ui.opentechf.org",
+    logo: "https://micro-ui.opentechf.org/otf-logo.svg",
+  },
+  links: [
+    { rel: "icon", href: "/favicon.svg" },
+    { rel: "apple-touch-icon", href: "/favicon.svg" },
+  ],
 };
 
 export default function WebsiteLayout({ children }) {
@@ -27,7 +38,7 @@ export default function WebsiteLayout({ children }) {
             </a>
             <span className="site-footer-license">— MIT</span>
           </div>
-          <a className="site-footer-badge" href="https://web.opentechf.org/" target="_blank" rel="noreferrer" aria-label="Built with OTF Web">
+          <a className="site-footer-badge" href="https://esrun.opentechf.org/esdev" target="_blank" rel="noreferrer" aria-label="Built with esdev on ES-Runtime">
             <svg className="site-footer-badge-mark" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
               <rect width="22" height="22" rx="6" fill="rgba(255,133,27,.12)" />
               <path d="M6.5 6.5h3.75v9H6.5v-9zm5.25 0H15.5v9h-3.75v-9z" fill="none" stroke="#ff851b" strokeWidth="1.35" strokeLinejoin="round" />
@@ -35,7 +46,7 @@ export default function WebsiteLayout({ children }) {
             </svg>
             <span className="site-footer-badge-copy">
               <span className="site-footer-badge-muted">Built with</span>
-              <span className="site-footer-badge-brand"><span>OTF</span> Web</span>
+              <span className="site-footer-badge-brand"><span>esdev</span> on ES-Runtime</span>
             </span>
           </a>
         </div>

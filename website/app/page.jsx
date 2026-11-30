@@ -27,7 +27,7 @@ const features = [
 
 export default function HomePage() {
   return (
-    <>
+    <div className="home">
       <section className="hero wrap">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> Alpha</div>
@@ -93,6 +93,6 @@ export default function HomePage() {
         </div>
       </section>
 
-    </>
+    </div>
   );
 }

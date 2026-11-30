@@ -1,0 +1,4 @@
+packages: []
+allowBuilds:
+  '@opentf/afw-compiler': false
+  esbuild: true

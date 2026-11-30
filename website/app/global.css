@@ -1,15 +1,22 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
-@import "@opentf/web-docs/theme";
+@import "@opentf/afw-docs/theme";
+@import "@opentf/syntax-highlighter/themes/shared.css";
 
-/* Keep the shared OTF Web navigation visible while the public pages scroll. */
-.otfw-navbar {
+@theme {
+  --color-accent: #ff6b35;
+  --color-accent-hover: #e85a28;
+}
+
+/* Keep the shared AFW navigation visible while the public pages scroll. */
+.afwd-navbar {
   position: fixed !important;
   inset: 0 0 auto;
+  z-index: 50;
 }
 
 .site-shell > main {
-  padding-top: var(--otfw-navbar-height);
+  padding-top: var(--afw-navbar-height);
 }
 
 :root {

@@ -208,7 +208,7 @@ async function main() {
     for (let attempt = 0; attempt < 100; attempt += 1) {
       const result = await connection.send("Runtime.evaluate", {
         expression: `(async () => {
-          const sidebar = document.querySelector(".otfw-sidebar");
+          const sidebar = document.querySelector(".afwd-sidebar");
           const shell = document.querySelector(".site-shell");
           if (!sidebar || !shell) return { ready: false, url: location.href };
           const before = sidebar.getBoundingClientRect().top;
@@ -248,7 +248,45 @@ async function main() {
       Math.abs(layout.after - layout.before) <= 1,
       `sidebar moved from ${layout.before}px to ${layout.after}px`,
     );
-    console.log("docs e2e (docs sidebar pinned): 1 passed, 0 failed");
+
+    // The installation page's package-manager tabs come from @opentf/afw-docs.
+    // Check they hydrate and switch panels after the static HTML is adopted.
+    await connection.send("Page.navigate", {
+      url: `http://127.0.0.1:${serverPort}/docs/getting-started/installation/`,
+    });
+    let tabs;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const result = await connection.send("Runtime.evaluate", {
+        expression: `(async () => {
+          const buttons = [...document.querySelectorAll('[role="tab"]')];
+          const npm = buttons.find((b) => b.textContent.trim() === "npm");
+          if (!npm) return { ready: false };
+          npm.click();
+          await new Promise((r) => setTimeout(r, 50));
+          return {
+            ready: true,
+            selected: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim(),
+            visible: [...document.querySelectorAll('[role="tabpanel"]')]
+              .filter((p) => !p.hasAttribute("hidden"))
+              .map((p) => p.textContent.trim()),
+          };
+        })()`,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      tabs = result.result.value;
+      // The tabs are already in the prerendered HTML, so wait for hydration to
+      // attach handlers — keep clicking until the selection actually changes.
+      if (tabs?.selected === "npm") break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(tabs?.ready === true, "the AFW installation tabs did not render");
+    assert(tabs.selected === "npm", `selected tab is ${tabs.selected}`);
+    assert(
+      tabs.visible.some((text) => text.includes("npm i @opentf/micro-ui")),
+      `npm panel did not open: ${JSON.stringify(tabs.visible)}`,
+    );
+    console.log("docs e2e (sidebar pinned, AFW tabs interactive): 2 passed, 0 failed");
   } finally {
     connection?.close();
     try {

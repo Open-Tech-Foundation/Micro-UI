@@ -3,7 +3,19 @@ import { file } from "runtime:fs";
 import { dirname, resolve, fromFileURL } from "runtime:path";
 
 const siteRoot = resolve(dirname(fromFileURL(import.meta.url)), "..");
-const read = (path) => file(resolve(siteRoot, path)).text();
+const read = (path) =>
+  file(resolve(siteRoot, path)).text();
+
+const apps = [
+  ["kanban", ["kanban-list", "dropCard", "x-kanban"]],
+  ["sketchpad", ["sketch-canvas", "brushSize", "x-sketchpad"]],
+  ["gradient", ["gradient-copyrow", "navigator.clipboard", "x-gradient-mixer"]],
+  ["gravity", ["gravity-canvas", "stepWorld", "x-gravity-lab"]],
+  ["poll", ["poll-track", "castVote", "x-poll-board"]],
+  ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
+  ["map", ["map-canvas", "tile.openstreetmap.org", "basemaps.cartocdn", "tile.opentopomap", "extraCredit", "x-map-explorer"]],
+  ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
+];
 
 test("the marketing homepage presents Micro-UI and the live app", async () => {
   const page = await read("app/page.jsx");
@@ -92,16 +104,6 @@ test("every demo guard defines the tag it checked", async () => {
 test("every gallery micro-app is a self-contained single file", async () => {
   // Own markup, styles, and logic; Micro-UI runtime from the documented CDN;
   // mounted standalone; nothing shared with the site shell.
-  const apps = [
-    ["kanban", ["kanban-list", "dropCard", "x-kanban"]],
-    ["sketchpad", ["sketch-canvas", "brushSize", "x-sketchpad"]],
-    ["gradient", ["gradient-copyrow", "navigator.clipboard", "x-gradient-mixer"]],
-    ["gravity", ["gravity-canvas", "stepWorld", "x-gravity-lab"]],
-    ["poll", ["poll-track", "castVote", "x-poll-board"]],
-    ["snake", ["snake-canvas", "stepSnake", "x-snake"]],
-    ["map", ["map-canvas", "tile.openstreetmap.org", "x-map-explorer"]],
-    ["compare", ["cmp-table", "position: sticky", "Build step", "sortBy", "x-compare-table"]],
-  ];
   for (const [name, markers] of apps) {
     const source = await read(`public/demos/${name}.html`);
     expect(source).toContain("<style>");
@@ -123,7 +125,7 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   const docsLayout = await read("app/docs/layout.jsx");
   const styles = await read("app/global.css");
   const index = await read("index.html");
-  const config = await read("otfw.config.js");
+  const config = await read("afw.config.js");
 
   expect(page).toContain('href="/docs"');
   expect(page).toContain("> Alpha</div>");
@@ -131,29 +133,30 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   expect(page).not.toContain("Read the source");
   expect(page).not.toContain("Start with one file");
   expect(page).not.toContain("Make the first version real.");
-  expect(layout).toContain('from "@opentf/web-docs"');
+  expect(layout).toContain('from "@opentf/afw-docs"');
   expect(layout).toContain("<Navbar config={config.docs}");
   expect(docs).toContain("## Features");
   expect(installation).toContain("@opentf/micro-ui");
   expect(installation).toContain('import InstallationTabs from "../../../components/InstallationTabs.jsx";');
   expect(installation).toContain("<InstallationTabs />");
-  expect(installationTabs).toContain('import { CodeBlock, Tabs } from "@opentf/web-docs";');
+  expect(installationTabs).toContain('from "@opentf/afw-docs"');
   expect(installationTabs).toContain('label: "pnpm"');
   expect(installationTabs).toContain('label: "npm"');
   expect(installationTabs).toContain('label: "yarn"');
   expect(installationTabs).toContain('label: "bun"');
   expect(installationTabs).toContain('code="pnpm add @opentf/micro-ui"');
   expect(docsMeta).toContain('"getting-started": "Getting started"');
-  expect(docsLayout).toContain('from "@opentf/web-docs"');
+  expect(docsLayout).toContain('from "@opentf/afw-docs"');
   expect(docsLayout).toContain("<DocsLayout");
   expect(styles).toContain("position: fixed !important");
-  expect(styles).toContain("padding-top: var(--otfw-navbar-height)");
+  expect(styles).toContain("padding-top: var(--afw-navbar-height)");
   expect(styles).toContain(".site-shell { min-height: 100vh; overflow: clip; }");
   expect(styles).not.toContain(".site-shell { min-height: 100vh; overflow: hidden; }");
-  expect(styles).toContain('@import "@opentf/web-docs/theme"');
+  expect(styles).toContain('@import "@opentf/afw-docs/theme"');
   expect(styles).toContain('[data-theme="dark"]');
   expect(styles).toContain("micro-app-card--canvas");
   expect(index).toContain('localStorage.getItem("theme")');
+  expect(index).toContain('src="./entry.js"');
   expect(config).not.toContain('label: "Live Apps"');
   expect(config).not.toContain('logo: "/favicon.svg"');
   expect(layout).toContain('src="/otf-logo.svg"');
@@ -161,20 +164,41 @@ test("the homepage links to dedicated docs and does not show the old source CTA"
   expect(layout).toContain("Built with");
   expect(layout).toContain("site-footer-badge-mark");
   expect(layout).not.toContain("Last updated on September 9, 2026");
-  expect(config).toContain('from "@opentf/web-docs/config"');
+  expect(config).toContain('from "@opentf/afw-docs/config"');
 });
 
-test("the standalone website uses the OTF Web toolchain", async () => {
+test("the standalone website uses the AFW toolchain", async () => {
   const pkg = JSON.parse(await read("package.json"));
-  expect(pkg.dependencies["@opentf/web"]).toBe("latest");
-  expect(pkg.dependencies["@opentf/web-docs"]).toBe("latest");
-  expect(pkg.devDependencies["@opentf/web-cli"]).toBe("latest");
-  expect(pkg.dependencies["@opentf/micro-ui"]).toBe(undefined);
-  expect(pkg.scripts.build).toBe("otfw build --ssg");
-  expect(pkg.scripts.dev).toBe(undefined);
-  expect(pkg.scripts.test).toBe(undefined);
-  expect(pkg.scripts["test:e2e"]).toBe(undefined);
-  expect(pkg.scripts["build:ssg"]).toBe(undefined);
+  expect(pkg.dependencies["@opentf/afw"]).toBe("0.41.0");
+  expect(pkg.dependencies["@opentf/afw-docs"]).toBe("0.40.0");
+  expect(pkg.devDependencies["@opentf/afw-cli"]).toBe("1.40.0");
+  expect(pkg.devDependencies["@opentf/esdev-plugin-afw"]).toBe("0.12.0");
+  expect(pkg.dependencies["@opentf/web"]).toBe(undefined);
+  expect(pkg.dependencies["@opentf/web-docs"]).toBe(undefined);
+  expect(pkg.devDependencies["@opentf/web-cli"]).toBe(undefined);
+  expect(pkg.scripts.build).toBe("esdev build");
+  expect(pkg.scripts.dev).toBe("esdev start");
+});
+
+test("the AFW static build is configured for prerendering", async () => {
+  const esdev = JSON.parse(await read("esdev.json"));
+  const routeConfig = await read("app/_config.js");
+  const entry = await read("entry.js");
+  const workspace = await read("pnpm-workspace.yaml");
+
+  // esdev loads configured plugins from inside the project root, so the site
+  // installs its own dependencies instead of sharing the monorepo's store.
+  expect(workspace).toContain("packages: []");
+  expect(esdev.plugins[0].module).toBe("@opentf/esdev-plugin-afw");
+  expect(esdev.plugins[1].module).toBe("@opentf/afw-docs/build");
+  expect(esdev.plugins[2].module).toBe("@opentf/afw-cli/ssg");
+  expect(esdev.build.targets.web.entry).toBe("index.html");
+  expect(esdev.build.targets["site-ssg"].then).toBe("run");
+  expect(routeConfig).toContain('from "@opentf/afw"');
+  expect(routeConfig).toContain('render: "static"');
+  expect(entry).toContain('from "@opentf/afw"');
+  expect(entry).toContain("mountApp(");
+  expect(entry).toContain("app/global.css");
 });
 
 test("the public shell declares its favicon", async () => {

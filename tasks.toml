@@ -11,16 +11,16 @@ members = ["packages/*", "demo", "website"]
 run = "esdev start"
 dir = "demo"
 
-# Public marketing site — `tsr website` starts the OTF Web dev server.
+# Public marketing site — `tsr website` starts the AFW/esdev dev server.
 [tasks.website]
-run = "otfw dev"
+run = "esdev start"
 dir = "website"
 
 # Static build of the marketing site. Not part of `build` (that ships the npm
 # package); needed by `test:website:e2e`, which drives the built docs pages in
 # a real browser. `dist/` is git-ignored.
 [tasks."website:build"]
-run = "otfw build --ssg"
+run = "esdev build"
 dir = "website"
 
 # ------------------------------------------------------------------ build

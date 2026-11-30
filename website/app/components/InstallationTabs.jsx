@@ -1,8 +1,9 @@
-import { CodeBlock, Tabs } from "@opentf/web-docs";
+import { CodeBlock, Tabs } from "@opentf/afw-docs";
 
 export default function InstallationTabs() {
   return (
     <Tabs
+      label="Package manager"
       tabs={[
         { label: "pnpm", content: <CodeBlock lang="bash" code="pnpm add @opentf/micro-ui" /> },
         { label: "npm", content: <CodeBlock lang="bash" code="npm i @opentf/micro-ui" /> },

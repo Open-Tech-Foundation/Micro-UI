@@ -1,8 +1,10 @@
 {
-  "targets": {
-    "web": {
-      "entry": "index.html",
-      "outdir": "dist"
+  "build": {
+    "targets": {
+      "web": {
+        "entry": "index.html",
+        "outDir": "dist"
+      }
     }
   }
 }
