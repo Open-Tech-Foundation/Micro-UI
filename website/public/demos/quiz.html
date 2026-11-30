@@ -72,26 +72,26 @@
       // keyed and the score is derived from the answers collected so far.
       define("x-quiz-app", (el) => {
         const BANK = [
-          { question: "Which is the largest ocean on Earth?", options: ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"], answer: 2 },
-          { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
-          { question: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Perth", "Canberra"], answer: 3 },
-          { question: "Which is the largest continent in the world?", options: ["Africa", "Asia", "Europe", "North America"], answer: 1 },
-          { question: "Who is credited with inventing the telephone?", options: ["Thomas Edison", "Alexander Graham Bell", "Nikola Tesla", "Isaac Newton"], answer: 1 },
-          { question: "What is the chemical symbol for gold?", options: ["Ag", "Go", "Au", "Gd"], answer: 2 },
-          { question: "Which river is traditionally regarded as the longest in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: 1 },
-          { question: "How many bones are there in an average adult human body?", options: ["196", "206", "216", "226"], answer: 1 },
-          { question: "Which country is known as the Land of the Rising Sun?", options: ["China", "Thailand", "Japan", "South Korea"], answer: 2 },
-          { question: "Who was the first person to walk on the Moon?", options: ["Yuri Gagarin", "Buzz Aldrin", "Neil Armstrong", "Michael Collins"], answer: 2 },
-          { question: "Which gas do plants primarily absorb during photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: 2 },
-          { question: "What is the smallest prime number?", options: ["0", "1", "2", "3"], answer: 2 },
-          { question: "Which is the largest desert in the world?", options: ["Sahara Desert", "Gobi Desert", "Arabian Desert", "Antarctic Desert"], answer: 3 },
-          { question: "What is the currency of Japan?", options: ["Yuan", "Yen", "Won", "Ringgit"], answer: 1 },
-          { question: "Which organ pumps blood throughout the human body?", options: ["Brain", "Liver", "Heart", "Lungs"], answer: 2 },
-          { question: "Who wrote Romeo and Juliet?", options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"], answer: 1 },
-          { question: "Which planet is famous for its prominent ring system?", options: ["Mars", "Venus", "Saturn", "Mercury"], answer: 2 },
-          { question: "What is the hardest naturally occurring substance?", options: ["Quartz", "Iron", "Diamond", "Granite"], answer: 2 },
-          { question: "Which is the largest mammal in the world?", options: ["African Elephant", "Blue Whale", "Giraffe", "Great White Shark"], answer: 1 },
-          { question: "In which year did India gain independence?", options: ["1942", "1945", "1947", "1950"], answer: 2 },
+          { question: "Which element has the highest melting point?", options: ["Tungsten", "Osmium", "Carbon", "Rhenium"], answer: 0 },
+          { question: "What is the only mammal capable of true sustained flight?", options: ["Flying squirrel", "Bat", "Sugar glider", "Colugo"], answer: 1 },
+          { question: "Which planet has a day longer than its year?", options: ["Mercury", "Venus", "Neptune", "Mars"], answer: 1 },
+          { question: "What is the name of the boundary around a black hole beyond which nothing can escape?", options: ["Singularity", "Photon sphere", "Event horizon", "Accretion disk"], answer: 2 },
+          { question: "Which programming language was originally developed for statistical computing?", options: ["Python", "R", "Java", "Rust"], answer: 1 },
+          { question: "What is the smallest unit of a chemical element that retains its chemical properties?", options: ["Molecule", "Electron", "Atom", "Proton"], answer: 2 },
+          { question: "Which ancient civilization developed the earliest known writing system, cuneiform?", options: ["Egyptians", "Sumerians", "Romans", "Greeks"], answer: 1 },
+          { question: "What is the phenomenon where light changes direction when passing between materials?", options: ["Reflection", "Diffraction", "Refraction", "Interference"], answer: 2 },
+          { question: "Which data structure follows the LIFO principle?", options: ["Queue", "Stack", "Tree", "Graph"], answer: 1 },
+          { question: "What is the approximate escape velocity from Earth's surface?", options: ["5.6 km/s", "7.9 km/s", "11.2 km/s", "15.4 km/s"], answer: 2 },
+          { question: "Which number is represented by the Roman numeral MCMXCIX?", options: ["1989", "1999", "2009", "1994"], answer: 1 },
+          { question: "Which part of the human brain is primarily responsible for balance and coordination?", options: ["Cerebrum", "Medulla", "Cerebellum", "Hypothalamus"], answer: 2 },
+          { question: "What is the mathematical constant equal to the ratio of a circle's circumference to its diameter?", options: ["Euler's number", "Pi", "Golden ratio", "Square root of 2"], answer: 1 },
+          { question: "Which country has the most time zones when including its overseas territories?", options: ["Russia", "United States", "France", "China"], answer: 2 },
+          { question: "What is the name of the paradox involving a cat that is simultaneously considered alive and dead until observed?", options: ["Fermi paradox", "Schrödinger's cat", "Monty Hall problem", "Zeno's paradox"], answer: 1 },
+          { question: "Which sorting algorithm has an average time complexity of O(n log n) and worst-case O(n²)?", options: ["Merge sort", "Heap sort", "Quick sort", "Counting sort"], answer: 2 },
+          { question: "What is the term for animals that are most active during twilight?", options: ["Nocturnal", "Diurnal", "Crepuscular", "Cathemeral"], answer: 2 },
+          { question: "Which layer of the Earth's atmosphere contains most of the ozone layer?", options: ["Troposphere", "Stratosphere", "Mesosphere", "Thermosphere"], answer: 1 },
+          { question: "What is the name of the problem where determining whether an arbitrary program will eventually halt is impossible in the general case?", options: ["Traveling salesman problem", "Halting problem", "Knapsack problem", "Dining philosophers problem"], answer: 1 },
+          { question: "Which phenomenon explains why GPS satellites need corrections for differences in the passage of time?", options: ["Doppler effect", "Quantum tunnelling", "Relativity", "Electromagnetic induction"], answer: 2 },
         ];
         const TOTAL = 5;
 
@@ -145,7 +145,7 @@
           return html`
             <section class="quiz-card" aria-label="Interactive quiz micro-app">
               <div class="quiz-top">
-                <div><span class="quiz-kicker">5 random questions · instant feedback</span><h3>General knowledge</h3>
+                <div><span class="quiz-kicker">5 random questions · instant feedback</span><h3>Challenging quiz</h3>
                 <span class="quiz-count">${done ? TOTAL : index + 1} / ${TOTAL}</span>
               </div>
               <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${progress}>

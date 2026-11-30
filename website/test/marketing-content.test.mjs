@@ -112,6 +112,9 @@ test("the Quiz micro-app covers questions, feedback and results", async () => {
   expect(quiz).toContain("5 random questions");
   expect(quiz).toContain("const BANK = [");
   expect((quiz.match(/question: "/g) ?? []).length).toBe(20);
+  expect(quiz).toContain("Event horizon");
+  expect(quiz).toContain("Schrödinger's cat");
+  expect(quiz).toContain("Halting problem");
   expect(quiz).toContain("shuffle(BANK).slice(0, TOTAL)");
   expect(quiz).toContain("const choose = (i) =>");
   expect(quiz).toContain("const next = () =>");
